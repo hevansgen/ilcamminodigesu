@@ -233,3 +233,16 @@ main.con-eroe .scheda-oggi { margin-top: -40px; position: relative; }
   .eroe-contenuto { padding-top: 40px; }
   .eroe .logo-grande { height: 104px; margin-bottom: 18px; }
 }
+
+/* Apertura: testo sempre nel cielo scuro, con contrasto sicuro */
+.eroe { min-height: 500px; }
+.eroe-contenuto { padding-top: 36px; }
+.eroe .logo-grande { height: 92px; margin-bottom: 16px; }
+.eroe-nome, .eroe .sottotitolo { text-shadow: 0 1px 2px rgba(8, 20, 39, 0.9), 0 0 24px rgba(8, 20, 39, 0.85); }
+.eroe .sottotitolo { opacity: 1; font-family: var(--serif); font-style: italic; font-size: 1.3rem; line-height: 1.4; max-width: 24ch; }
+@media (min-width: 700px) {
+  .eroe { min-height: 600px; }
+  .eroe-contenuto { padding-top: 48px; }
+  .eroe .logo-grande { height: 100px; }
+  .eroe .sottotitolo { font-size: 1.45rem; }
+}

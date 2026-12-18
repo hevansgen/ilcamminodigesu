@@ -344,7 +344,7 @@ def home(sito, vangeli, santi, oggi):
     <img class="logo-grande" src="static/img/logo.png" alt="Logo di {e(sito['nome'])}: un sentiero dorato che sale verso la croce" width="85" height="170">
     <p class="eroe-nome">{e(sito['nome'])}</p>
     <span class="filetto" aria-hidden="true"></span>
-    <p class="sottotitolo">{e(sito['descrizione'])}</p>
+    <p class="sottotitolo">{e(sito.get('motto') or sito['descrizione'])}</p>
   </div>
 </section>"""
 
