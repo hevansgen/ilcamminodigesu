@@ -129,7 +129,7 @@ DIVISORE = '<img class="divisore" src="{R}static/img/grafica/divisore.svg" alt="
 
 MENU = [
     ("", "Oggi"),
-    ("vangeli/", "Archivio Vangeli"),
+    ("vangeli/", "Vangeli"),
     ("santi/", "Santi"),
     ("chi-siamo/", "Chi siamo"),
     ("seguici/", "Seguici"),
@@ -144,6 +144,10 @@ def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, scr
     url = sito["dominio"].rstrip("/") + "/" + percorso
     social = [("Instagram", sito["instagram"]), ("Facebook", link_facebook(sito)), ("WhatsApp", link_whatsapp(sito))]
     piede_social = " · ".join(f'<a href="{e(u)}" rel="noopener">{n}</a>' for n, u in social if u)
+    piede_menu = "".join(f'<a href="{radice}{href}">{etichetta}</a>' for href, etichetta in MENU)
+    icone = {"Instagram": ICONA_IG, "Facebook": ICONA_FB, "WhatsApp": ICONA_WA}
+    testata_social = "".join(
+        f'<a href="{e(u)}" rel="noopener" aria-label="{n}" title="{n}">{icone[n]}</a>' for n, u in social if u)
     corrente = ' aria-current="page"'
     menu = "".join(
         f'<a href="{radice}{href}"{corrente if href == attivo else ""}>{etichetta}</a>'
@@ -176,7 +180,10 @@ def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, scr
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 <header class="testata">
   <div class="contenitore">
-    <a class="marchio" href="{radice}"><img src="{radice}static/img/logo-header.png" alt="" width="56" height="112"><span>{e(sito['nome'])}</span></a>
+    <div class="testata-riga">
+      <a class="marchio" href="{radice}"><img src="{radice}static/img/logo-header.png" alt="" width="56" height="112"><span>{e(sito['nome'])}</span></a>
+      <div class="testata-social">{testata_social}</div>
+    </div>
     <nav class="menu" aria-label="Menu principale">{menu}</nav>
   </div>
 </header>
@@ -190,7 +197,8 @@ def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, scr
   <div class="contenitore">
     <img src="{radice}static/img/logo-header.png" alt="" width="28" height="56">
     <p class="piede-nome">{e(sito['nome'])}</p>
-    <p>{piede_social}</p>
+    <nav class="piede-menu" aria-label="Sezioni del sito">{piede_menu}</nav>
+    <p class="piede-social">{piede_social}</p>
     <p>I video sono realizzati con l'aiuto dell'intelligenza artificiale.</p>
   </div>
 </footer>
@@ -410,6 +418,7 @@ def scheda_vangelo(sito, c, prec, succ):
     nav += (f'<a class="successivo" href="{radice}vangeli/{e(succ["id"])}/"><small>Giorno dopo →</small>{e(succ["titolo"])}</a>'
             if succ else "<span></span>")
     nav += "</nav>"
+    nav += f'<p class="torna"><a href="{radice}vangeli/">Tutti i Vangeli</a></p>'
 
     testo = testo_html(c.get("testo"))
     if testo:
@@ -505,6 +514,7 @@ def scheda_santo(sito, s, prec, succ):
     nav += (f'<a class="successivo" href="{radice}santi/{e(succ["id"])}/"><small>Santo seguente →</small>{e(succ["titolo"])}</a>'
             if succ else "<span></span>")
     nav += "</nav>"
+    nav += f'<p class="torna"><a href="{radice}santi/">Tutti i santi</a></p>'
 
     url = sito["dominio"].rstrip("/") + f"/santi/{s['id']}/"
     corpo = f"""<header class="intestazione-giorno">

@@ -246,3 +246,49 @@ main.con-eroe .scheda-oggi { margin-top: -40px; position: relative; }
   .eroe .logo-grande { height: 100px; }
   .eroe .sottotitolo { font-size: 1.45rem; }
 }
+
+/* ---------- Navigazione sul telefono ---------- */
+@media (max-width: 759px) {
+  .testata { position: static; }
+  .testata .contenitore { gap: 2px; padding-top: 10px; padding-bottom: 6px; }
+  .marchio img { height: 32px; }
+  .marchio span { font-size: 1.25rem; }
+  .menu { justify-content: space-between; gap: 12px; overflow: visible; margin: 0; padding: 4px 0 0; }
+  .menu a { font-size: 0.68rem; letter-spacing: 0.1em; }
+  /* Apertura più bassa: il Vangelo di oggi entra nella prima schermata */
+  .eroe { min-height: 330px; background-position: center bottom; }
+  .eroe-contenuto { padding-top: 34px; }
+  .eroe .logo-grande { display: none; }
+  .eroe-nome { font-size: 2.3rem; margin-bottom: 12px; }
+  .eroe .sottotitolo { font-size: 1.2rem; }
+  main.con-eroe .scheda-oggi { margin-top: -10px; }
+  .scheda-oggi h1 { font-size: 2.3rem; }
+  .etichetta, .mese, .preghiera h2 { font-size: 0.76rem; letter-spacing: 0.16em; }
+  .riferimento { font-size: 0.82rem; }
+  .navigazione small, .voce .giorno small { font-size: 0.7rem; letter-spacing: 0.12em; }
+}
+
+/* ---------- Ritorno all'elenco e piè di pagina ---------- */
+.torna { text-align: center; margin: 22px 0 0; }
+.torna a { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; color: var(--avorio); border-bottom: 1px solid var(--filetto); padding-bottom: 2px; }
+.torna a:hover { border-bottom-color: var(--oro); }
+.piede-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; margin: 18px 0 6px; }
+.piede .piede-menu a { color: var(--avorio); }
+.piede-social { margin-top: 4px; }
+
+/* ---------- Pulsanti social nell'intestazione ---------- */
+.testata-riga { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.testata-social { display: flex; gap: 6px; }
+.testata-social a {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border: 1px solid var(--filetto); border-radius: 2px; color: var(--oro-chiaro); transition: border-color .2s, color .2s;
+}
+.testata-social a:hover { border-color: var(--oro); color: var(--avorio); }
+.testata-social svg { width: 16px; height: 16px; }
+@media (min-width: 760px) {
+  .testata .contenitore { gap: 28px; }
+  .testata-riga { display: contents; }
+  .marchio { order: 0; margin-right: auto; }
+  .menu { order: 1; }
+  .testata-social { order: 2; }
+}
