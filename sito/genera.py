@@ -311,6 +311,8 @@ def home(sito, vangeli, santi, oggi):
     extra = f" · {e(momento(c))}" if momento(c) else ""
     frase = f'<p class="frase">{e(c["frase"])}</p>' if c.get("frase") else ""
     sotto = f'<p class="tenue">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
+    vangelo = c["riferimento"].split(" ")[0] in ("Mt", "Mc", "Lc", "Gv")
+    etichetta_lettura = ("Leggi il Vangelo" if vangelo else "Leggi la Parola") + (" di oggi" if e_oggi else "")
     primi = paragrafi(c.get("testo"))
     anteprima = ""
     if primi:
@@ -356,7 +358,7 @@ def home(sito, vangeli, santi, oggi):
   {frase}
   {anteprima}
   <div class="pulsanti">
-    <a class="pulsante pulsante-oro" href="vangeli/{e(c['id'])}/">Leggi il Vangelo di oggi</a>
+    <a class="pulsante pulsante-oro" href="vangeli/{e(c['id'])}/">{etichetta_lettura}</a>
   </div>
   <p class="tenue piccolo">oppure guarda il video su</p>
   {piattaforme(c, sito, "piattaforme piattaforme-compatte")}
