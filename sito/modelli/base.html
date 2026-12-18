@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ titolo_tab }}</title>
+<meta name="description" content="{{ descrizione }}">
+<meta name="theme-color" content="#060F1E">
+<link rel="canonical" href="{{ url }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ R }}static/img/favicon-32.png">
+<link rel="apple-touch-icon" href="{{ R }}static/img/apple-touch-icon.png">
+<link rel="preload" href="{{ R }}static/font/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ R }}static/font/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ R }}static/stile.css">
+<script>document.documentElement.classList.add("js")</script>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="{{ nome }}">
+<meta property="og:title" content="{{ titolo_og }}">
+<meta property="og:description" content="{{ descrizione }}">
+<meta property="og:url" content="{{ url }}">
+<meta property="og:image" content="{{ dominio }}/static/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="{{ classe_body }}">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div class="avanzamento" aria-hidden="true"><span></span></div>
+
+<header class="testata">
+  <div class="testata__barra">
+    <a class="marchio" href="{{ R }}" aria-label="{{ nome }}, torna alla home">
+      <img src="{{ R }}static/img/logo-header.png" alt="" width="56" height="112">
+      <span>{{ nome }}</span>
+    </a>
+    <nav class="menu" aria-label="Menu principale">{{ menu }}</nav>
+    <div class="testata__social">{{ social_icone }}</div>
+    <button class="testata__apri" type="button" aria-expanded="false" aria-controls="pannello" aria-label="Apri il menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="pannello" id="pannello" aria-hidden="true">
+  <nav class="pannello__voci" aria-label="Menu">{{ menu_pannello }}</nav>
+  <div class="pannello__piede">
+    <p class="occhiello">Seguici</p>
+    <div class="pannello__social">{{ social_nomi }}</div>
+  </div>
+</div>
+
+<main id="contenuto">
+{{ contenuto }}
+</main>
+
+<footer class="piede">
+  <div class="largo piede__griglia">
+    <div class="piede__marchio">
+      <img src="{{ R }}static/img/logo-header.png" alt="" width="40" height="80" loading="lazy">
+      <p class="piede__nome">{{ nome }}</p>
+      <p class="piede__motto">{{ motto }}</p>
+    </div>
+    <nav class="piede__colonna" aria-label="Sezioni del sito">
+      <p class="occhiello">Il sito</p>
+      {{ menu_piede }}
+    </nav>
+    <div class="piede__colonna">
+      <p class="occhiello">Seguici</p>
+      {{ social_nomi }}
+    </div>
+  </div>
+  <div class="largo piede__fondo">
+    <p>I video sono realizzati con l'aiuto dell'intelligenza artificiale.</p>
+    <p>{{ hashtag }}</p>
+  </div>
+</footer>
+
+<script src="{{ R }}static/sito.js" defer></script>
+</body>
+</html>

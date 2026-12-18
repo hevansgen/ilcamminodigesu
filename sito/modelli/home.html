@@ -1,0 +1,60 @@
+<section class="eroe" aria-labelledby="titolo-oggi">
+  <div class="eroe__sfondo" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 700px)" srcset="static/img/apertura-mobile.jpg" width="1080" height="1350">
+      <img src="static/img/apertura.jpg" alt="" width="1920" height="1080" fetchpriority="high">
+    </picture>
+  </div>
+
+  <div class="largo eroe__griglia">
+    <div class="eroe__testo">
+      <p class="occhiello" data-entra style="--i:0">{{ etichetta }}</p>
+      <h1 class="titolo-mondo" id="titolo-oggi" data-entra style="--i:1">{{ titolo }}</h1>
+      {{ sottotitolo }}
+      <p class="riferimento" data-entra style="--i:3">{{ riferimento }}</p>
+      <div class="azioni" data-entra style="--i:4">
+        <a class="bottone bottone--pieno" href="{{ link_lettura }}">{{ etichetta_lettura }}</a>
+        <details class="scelta">
+          <summary class="bottone bottone--vuoto">{{ icona_play }} Guarda il video</summary>
+          <div class="scelta__menu">
+            <p class="scelta__nota">Scegli dove guardarlo</p>
+            {{ piattaforme }}
+          </div>
+        </details>
+      </div>
+    </div>
+
+    {{ video_eroe }}
+  </div>
+
+  <a class="eroe__scorri" href="#parola" aria-label="Scorri fino alla lettura"><span></span>Scorri</a>
+</section>
+
+<section class="carta anteprima-lettura" id="parola" aria-labelledby="titolo-parola">
+  <div class="largo anteprima-lettura__griglia">
+    <header class="anteprima-lettura__testa" data-svela>
+      <p class="occhiello">La Parola di oggi</p>
+      <h2 class="titolo-sezione" id="titolo-parola">{{ libro }}</h2>
+      <p class="riferimento">{{ riferimento }}</p>
+    </header>
+    <div class="anteprima-lettura__corpo" data-svela>
+      <div class="testo-sacro testo-sacro--grande testo-sacro--capolettera">{{ estratto }}</div>
+      <a class="freccia" href="{{ link_lettura }}">Continua a leggere <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+{{ blocco_cammino }}
+
+{{ blocco_santo }}
+
+<section class="vie-sezione" aria-labelledby="titolo-vie">
+  <div class="largo">
+    <header class="sezione-testa" data-svela>
+      <p class="occhiello">Cammina con noi</p>
+      <h2 class="titolo-sezione" id="titolo-vie">Ogni giorno, dove preferisci</h2>
+      <p class="sezione-testa__intro">Il video del Vangelo arriva ogni mattina su Instagram, su Facebook e nel canale WhatsApp.</p>
+    </header>
+    {{ vie }}
+  </div>
+</section>

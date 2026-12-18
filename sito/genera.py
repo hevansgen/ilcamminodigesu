@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Genera il sito «Il Cammino di Gesù» a partire da contenuti.json.
+"""Genera il sito «Il Cammino di Gesù» da contenuti.json e dai modelli HTML in modelli/.
 
 Uso:
-    python3 genera.py                  # usa la data di oggi
+    python3 genera.py                    # usa la data di oggi
     python3 genera.py --oggi 2026-12-24  # simula un altro giorno
 
-Il risultato va nella cartella «pubblico/», pronta da mettere online.
-I Vangeli con data futura non vengono pubblicati: basta rigenerare il sito
-ogni mattina (lo fa da solo il workflow GitHub in .github/workflows).
+Il risultato va in «pubblico/», pronto da mettere online. Nessuna libreria esterna.
+I Vangeli con data futura non vengono pubblicati: il sito si rigenera da solo ogni mattina
+(lo fa il workflow in .github/workflows/pubblica.yml).
+
+I modelli sono normali file HTML: i segnaposto {{ nome }} vengono sostituiti con i valori
+preparati qui sotto; {{ R }} è il percorso verso la radice del sito.
 """
 
 import argparse
@@ -22,33 +25,74 @@ from urllib.parse import quote
 QUI = Path(__file__).resolve().parent
 USCITA = QUI / "pubblico"
 STATICI = QUI / "static"
+MODELLI = QUI / "modelli"
 
 GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+ROMANI = ["I", "II", "III", "IV", "V", "VI"]
 
-ICONA_IG = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">'
-            '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>'
-            '<circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>')
-ICONA_FB = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'
-            '<path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 '
-            '0-3.7 1.3-3.7 3.8v2.4H8.1v3h2.5V21h2.9z"/></svg>')
-ICONA_WA = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" '
-            'stroke-linejoin="round"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.6 19l-4.1.5z"/>'
-            '<path d="M9.2 8.6c.2-.4.4-.4.7-.4h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 '
-            '2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.4c0 .3 0 .5-.4.7-.5.3-1.2.4-1.8.2-2.5-.7'
-            '-4.4-2.6-5.1-5.1-.2-.6-.1-1.3.1-1.9z" fill="currentColor" stroke="none"/></svg>')
-ICONA_CONDIVIDI = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" '
-                   'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/>'
-                   '<path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>')
+LIBRI = {
+    "Mt": ("Matteo", "Dal Vangelo secondo Matteo"),
+    "Mc": ("Marco", "Dal Vangelo secondo Marco"),
+    "Lc": ("Luca", "Dal Vangelo secondo Luca"),
+    "Gv": ("Giovanni", "Dal Vangelo secondo Giovanni"),
+    "Is": ("Isaia", "Dal libro del profeta Isaia"),
+}
 
-ICONA_CANDELA = ('<svg viewBox="0 0 18 24" aria-hidden="true" fill="currentColor">'
-                 '<rect x="8.25" y="0" width="1.5" height="24"/><rect x="2" y="6" width="14" height="1.5"/></svg>')
+MENU = [("", "Oggi"), ("vangeli/", "Vangeli"), ("santi/", "Santi"),
+        ("chi-siamo/", "Chi siamo"), ("seguici/", "Seguici")]
 
 e = html.escape
 
 
-# ---------------------------------------------------------------- utilità
+# ---------------------------------------------------------------- icone
+
+def _svg(corpo, vista="0 0 24 24", extra=""):
+    return f'<svg viewBox="{vista}" aria-hidden="true" focusable="false"{extra}>{corpo}</svg>'
+
+
+ICONE = {
+    "instagram": _svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>'
+                      '<circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>',
+                      extra=' fill="none" stroke="currentColor" stroke-width="1.7"'),
+    "facebook": _svg('<path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 '
+                     '0-3.7 1.3-3.7 3.8v2.4H8.1v3h2.5V21h2.9z"/>', extra=' fill="currentColor"'),
+    "whatsapp": _svg('<path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.6 19l-4.1.5z" fill="none" stroke="currentColor" '
+                     'stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 8.6c.2-.4.4-.4.7-.4h.4c.2 0 .4.1.5.4l.6 '
+                     '1.4c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.4c0 .3 0 '
+                     '.5-.4.7-.5.3-1.2.4-1.8.2-2.5-.7-4.4-2.6-5.1-5.1-.2-.6-.1-1.3.1-1.9z" fill="currentColor"/>'),
+    "play": _svg('<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>'),
+    "condividi": _svg('<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+                      extra=' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'),
+    "copia": _svg('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/>'
+                  '<path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+                  extra=' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"'),
+    "sinistra": _svg('<path d="M15 5l-7 7 7 7"/>', extra=' fill="none" stroke="currentColor" stroke-width="1.5"'),
+    "destra": _svg('<path d="M9 5l7 7-7 7"/>', extra=' fill="none" stroke="currentColor" stroke-width="1.5"'),
+    "croce": _svg('<rect x="5.25" y="0" width="1.5" height="17"/><rect x="0" y="4.5" width="12" height="1.5"/>',
+                  vista="0 0 12 17", extra=' fill="currentColor"'),
+}
+
+ORNAMENTO = f'<div class="ornamento" aria-hidden="true">{ICONE["croce"]}</div>'
+
+
+# ---------------------------------------------------------------- modelli
+
+def modello(_file, **valori):
+    """Legge modelli/<_file> e sostituisce i segnaposto {{ chiave }}."""
+    testo = (MODELLI / _file).read_text(encoding="utf-8")
+
+    def sostituisci(m):
+        chiave = m.group(1)
+        if chiave not in valori:
+            raise SystemExit(f"Errore: nel modello {_file} manca il valore per {{{{ {chiave} }}}}")
+        return str(valori[chiave])
+
+    return re.sub(r"\{\{\s*([a-z_0-9A-Z]+)\s*\}\}", sostituisci, testo)
+
+
+# ---------------------------------------------------------------- date e testi
 
 def data_di(c):
     return dt.date.fromisoformat(c["data"])
@@ -63,20 +107,11 @@ def data_breve(d):
 
 
 def momento(c):
-    parti = []
-    if c.get("momento"):
-        parti.append(c["momento"])
-    if c.get("speciale"):
-        parti.append(c["speciale"])
-    return " · ".join(parti)
-
-
-def titolo_completo(c):
-    return c["titolo"] + (f" ({c['sottotitolo']})" if c.get("sottotitolo") else "")
+    return " · ".join(x for x in (c.get("momento"), c.get("speciale")) if x)
 
 
 def paragrafi(valore):
-    """Accetta una lista di paragrafi o un testo unico con righe vuote tra i paragrafi."""
+    """Una lista di paragrafi, oppure un testo unico con righe vuote tra i paragrafi."""
     if not valore:
         return []
     if isinstance(valore, str):
@@ -85,507 +120,433 @@ def paragrafi(valore):
 
 
 def testo_html(valore):
-    # Un «a capo» singolo dentro un paragrafo resta un a capo (utile per i cantici come il Magnificat).
-    return "".join(f"<p>{e(p).replace(chr(10), '<br>')}</p>" for p in paragrafi(valore))
+    # Un «a capo» singolo resta un a capo: serve per i cantici come il Magnificat.
+    # Nei cantici ogni riga diventa un verso, con il rientro sulle righe che vanno a capo.
+    parti = []
+    for p in paragrafi(valore):
+        if "\n" in p:
+            versi = "".join(f'<span class="verso">{e(r.strip())}</span>' for r in p.split("\n") if r.strip())
+            parti.append(f'<p class="versi">{versi}</p>')
+        else:
+            parti.append(f"<p>{e(p)}</p>")
+    return "".join(parti)
 
+
+def estratto(c, limite=440):
+    """Il primo paragrafo, accorciato all'ultima frase intera se è troppo lungo."""
+    primi = paragrafi(c.get("testo"))
+    if not primi:
+        return ""
+    p = primi[0].replace("\n", " ")
+    if len(p) > limite:
+        taglio = max(p.rfind(s, 0, limite) for s in (". ", "; ", ": ", "! ", "? "))
+        p = (p[:taglio + 1] if taglio > 120 else p[:limite].rsplit(" ", 1)[0]) + " …"
+    return f"<p>{e(p)}</p>"
+
+
+def libro(riferimento):
+    sigla, _, resto = riferimento.partition(" ")
+    nome, intestazione = LIBRI.get(sigla, (sigla, riferimento))
+    return nome, intestazione, f"{nome} {resto}".strip()
+
+
+def e_vangelo(c):
+    return c.get("riferimento", "").split(" ")[0] in ("Mt", "Mc", "Lc", "Gv")
+
+
+# ---------------------------------------------------------------- collegamenti e immagini
 
 def link_vaticannews(d):
     return f"https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/{d.year}/{d.month:02d}/{d.day:02d}.html"
 
 
-def link_instagram(c, sito):
-    return c.get("instagram") or sito["instagram"]
+def vie_social(sito, c=None):
+    """Le tre piattaforme: (chiave, nome, indirizzo, descrizione). Il singolo Vangelo può avere i suoi link."""
+    c = c or {}
+    voci = [
+        ("instagram", "Instagram", c.get("instagram") or sito.get("instagram", ""), "Il video del Vangelo, ogni giorno"),
+        ("facebook", "Facebook", c.get("facebook") or sito.get("facebook", ""), "La nostra pagina"),
+        ("whatsapp", "WhatsApp", c.get("whatsapp") or sito.get("whatsapp", ""), "Il canale, direttamente sul telefono"),
+    ]
+    return [v for v in voci if v[2]]
 
 
-def link_facebook(sito, c=None):
-    return ((c or {}).get("facebook") or sito.get("facebook")
-            or ("https://www.facebook.com/search/top?q=" + quote(sito["nome"])))
-
-
-def link_whatsapp(sito, c=None):
-    """Il link del messaggio nel canale, oppure il canale. Vuoto se il canale non c'è ancora."""
-    return (c or {}).get("whatsapp") or sito.get("whatsapp", "")
-
-
-def copertina(c):
-    """Cerca static/copertine/<id>.jpg (o .jpeg/.png/.webp)."""
+def cerca_immagine(cartella, nome):
     for est in ("jpg", "jpeg", "png", "webp"):
-        if (STATICI / "copertine" / f"{c['id']}.{est}").exists():
-            return f"static/copertine/{c['id']}.{est}"
+        if (STATICI / cartella / f"{nome}.{est}").exists():
+            return f"static/{cartella}/{nome}.{est}"
     return ""
 
 
+def copertina(c):
+    return cerca_immagine("copertine", c["id"])
+
+
 def immagine_santo(s, n):
-    """static/santi/<id>-<n>.jpg (o png/webp); se manca, l'immagine segnaposto. Restituisce (percorso, è_vera)."""
-    for est in ("jpg", "jpeg", "png", "webp"):
-        if (STATICI / "santi" / f"{s['id']}-{n}.{est}").exists():
-            return f"{{R}}static/santi/{s['id']}-{n}.{est}", True
-    return "{R}static/img/grafica/santo-segnaposto.svg", False
+    """(percorso, è_vera): static/santi/<id>-<n>.jpg oppure il segnaposto."""
+    vera = cerca_immagine("santi", f"{s['id']}-{n}")
+    return (vera, True) if vera else ("static/img/grafica/santo-segnaposto.svg", False)
 
 
-# ---------------------------------------------------------------- impaginazione
+# ---------------------------------------------------------------- pezzi riutilizzati
 
-DIVISORE = '<img class="divisore" src="{R}static/img/grafica/divisore.svg" alt="" aria-hidden="true" width="320" height="32">'
-
-MENU = [
-    ("", "Oggi"),
-    ("vangeli/", "Vangeli"),
-    ("santi/", "Santi"),
-    ("chi-siamo/", "Chi siamo"),
-    ("seguici/", "Seguici"),
-]
+def piattaforme(sito, c=None):
+    righe = "".join(
+        f'<a class="piattaforma" href="{e(u)}" rel="noopener">{ICONE[k]}<span>{n}</span>'
+        f'<span class="piattaforma__freccia" aria-hidden="true">→</span></a>'
+        for k, n, u, _ in vie_social(sito, c))
+    return f'<div class="piattaforme">{righe}</div>'
 
 
-def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, script="", eroe=""):
-    """percorso: es. '' per la home, 'vangeli/2026-12-17/' per una scheda."""
-    radice = "../" * percorso.count("/")
-    descrizione = descrizione or sito["descrizione"]
-    titolo_tab = sito["nome"] if not titolo else f"{titolo} · {sito['nome']}"
-    url = sito["dominio"].rstrip("/") + "/" + percorso
-    social = [("Instagram", sito["instagram"]), ("Facebook", link_facebook(sito)), ("WhatsApp", link_whatsapp(sito))]
-    piede_social = " · ".join(f'<a href="{e(u)}" rel="noopener">{n}</a>' for n, u in social if u)
-    piede_menu = "".join(f'<a href="{radice}{href}">{etichetta}</a>' for href, etichetta in MENU)
-    icone = {"Instagram": ICONA_IG, "Facebook": ICONA_FB, "WhatsApp": ICONA_WA}
-    testata_social = "".join(
-        f'<a href="{e(u)}" rel="noopener" aria-label="{n}" title="{n}">{icone[n]}</a>' for n, u in social if u)
-    corrente = ' aria-current="page"'
-    menu = "".join(
-        f'<a href="{radice}{href}"{corrente if href == attivo else ""}>{etichetta}</a>'
-        for href, etichetta in MENU
-    )
-    documento = f"""<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(titolo_tab)}</title>
-<meta name="description" content="{e(descrizione)}">
-<meta name="theme-color" content="#0B1B33">
-<link rel="canonical" href="{e(url)}">
-<link rel="icon" type="image/png" sizes="32x32" href="{radice}static/img/favicon-32.png">
-<link rel="apple-touch-icon" href="{radice}static/img/apple-touch-icon.png">
-<link rel="preload" href="{radice}static/font/cormorant.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{radice}static/font/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{radice}static/stile.css">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="it_IT">
-<meta property="og:site_name" content="{e(sito['nome'])}">
-<meta property="og:title" content="{e(titolo or sito['nome'])}">
-<meta property="og:description" content="{e(descrizione)}">
-<meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{e(sito['dominio'].rstrip('/'))}/static/img/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-</head>
-<body>
-<a class="salta" href="#contenuto">Vai al contenuto</a>
-<header class="testata">
-  <div class="contenitore">
-    <div class="testata-riga">
-      <a class="marchio" href="{radice}"><img src="{radice}static/img/logo-header.png" alt="" width="56" height="112"><span>{e(sito['nome'])}</span></a>
-      <div class="testata-social">{testata_social}</div>
-    </div>
-    <nav class="menu" aria-label="Menu principale">{menu}</nav>
-  </div>
-</header>
-<main id="contenuto"{' class="con-eroe"' if eroe else ''}>
-{eroe}
-  <div class="contenitore">
-{contenuto}
-  </div>
-</main>
-<footer class="piede">
-  <div class="contenitore">
-    <img src="{radice}static/img/logo-header.png" alt="" width="28" height="56">
-    <p class="piede-nome">{e(sito['nome'])}</p>
-    <nav class="piede-menu" aria-label="Sezioni del sito">{piede_menu}</nav>
-    <p class="piede-social">{piede_social}</p>
-    <p>I video sono realizzati con l'aiuto dell'intelligenza artificiale.</p>
-  </div>
-</footer>
-{script}
-</body>
-</html>
-"""
-    # {R} nei frammenti condivisi (divisore, immagini dei santi) diventa il percorso verso la radice.
-    return documento.replace("{R}", radice)
-
-
-def pulsanti_social(sito, classe=""):
-    wa = link_whatsapp(sito)
-    wa_html = (f'\n  <a class="pulsante pulsante-vuoto" href="{e(wa)}" rel="noopener">{ICONA_WA} Canale WhatsApp</a>'
-               if wa else "")
-    return f"""<div class="pulsanti {classe}">
-  <a class="pulsante pulsante-oro" href="{e(sito['instagram'])}" rel="noopener">{ICONA_IG} Seguici su Instagram</a>
-  <a class="pulsante pulsante-vuoto" href="{e(link_facebook(sito))}" rel="noopener">{ICONA_FB} Pagina Facebook</a>{wa_html}
-</div>"""
-
-
-def piattaforme(c, sito, classe="piattaforme"):
-    """I pulsanti per guardare il video del giorno sulla piattaforma preferita."""
-    voci = [(ICONA_IG, "Instagram", link_instagram(c, sito)),
-            (ICONA_FB, "Facebook", link_facebook(sito, c)),
-            (ICONA_WA, "WhatsApp", link_whatsapp(sito, c))]
-    link = "".join(f'<a class="pulsante pulsante-vuoto" href="{e(u)}" rel="noopener">{i} {n}</a>'
-                   for i, n, u in voci if u)
-    return f'<div class="{classe}">{link}</div>'
-
-
-def voce(c, radice, cartella, futura=False):
-    d = data_di(c)
-    extra = momento(c)
-    sotto = c.get("riferimento") or c.get("sottotitolo", "")
-    if c["tipo"] == "santo":
-        sotto = c.get("sottotitolo", "")
-        if futura:
-            sotto += " · in calendario"
-    if extra:
-        sotto = f"{extra} · {sotto}"
-    if c["tipo"] == "santo":
-        src, _ = immagine_santo(c, 1)
-        img_html = f'<img class="copertina copertina-santo" src="{src}" alt="" loading="lazy" width="54" height="68">'
-    else:
-        img = copertina(c)
-        img_html = f'<img class="copertina" src="{radice}{img}" alt="" loading="lazy" width="54" height="96">' if img else ""
-    nome = c["titolo"] if c["tipo"] == "santo" else titolo_completo(c)
-    return f"""<li><a class="voce{' voce-futura' if futura else ''}" href="{radice}{cartella}/{e(c['id'])}/">
-  <span class="giorno"><b>{d.day}</b><small>{MESI[d.month - 1][:3]}</small></span>
-  <span class="testo"><strong>{e(nome)}</strong><span>{e(sotto)}</span></span>
-  {img_html}
-</a></li>"""
-
-
-def altre_vie(c, sito):
-    voci = [("Instagram", link_instagram(c, sito)), ("Facebook", link_facebook(sito, c)), ("WhatsApp", link_whatsapp(sito, c))]
-    return " · ".join(f'<a href="{e(u)}" rel="noopener">{n}</a>' for n, u in voci if u)
-
-
-def blocco_video(c, sito, radice):
-    """Copertina del reel e scelta della piattaforma: il video si guarda lì, non sul sito."""
+def blocco_video(sito, c, R, attributi=""):
     img = copertina(c)
-    immagine = (f'<img class="video-copertina" src="{radice}{img}" alt="Copertina del video: {e(c["titolo"])}" '
-                f'width="540" height="960" loading="lazy">' if img else
-                f'<img class="video-logo" src="{radice}static/img/logo.png" alt="" width="60" height="120">')
-    return f"""<section class="video" aria-labelledby="titolo-video">
-  {immagine}
-  <div class="video-scelta">
-    <h2 id="titolo-video">Guarda il video</h2>
-    <p class="tenue">Scegli dove preferisci:</p>
-    {piattaforme(c, sito)}
-    <p class="nota-ai">Video realizzato con l'aiuto dell'intelligenza artificiale.</p>
-  </div>
-</section>"""
+    primo = vie_social(sito, c)[0]
+    if img:
+        dentro = (f'<img src="{R}{img}" alt="Copertina del video «{e(c["titolo"])}»" width="540" height="960" loading="lazy">'
+                  f'<span class="video__play">{ICONE["play"]}</span>')
+    else:
+        dentro = f'<span class="video__vuota"><img src="{R}static/img/logo.png" alt="" width="199" height="400"></span>'
+    return f"""<div class="video" id="video"{attributi}>
+      <a class="video__copertina" href="{e(primo[2])}" rel="noopener" aria-label="Guarda il video su {primo[1]}">{dentro}</a>
+      <div class="video__scelta">
+        <p class="occhiello">Guarda il video</p>
+        {piattaforme(sito, c)}
+        <p class="video__nota">Video realizzato con l'aiuto dell'intelligenza artificiale.</p>
+      </div>
+    </div>"""
 
 
-def blocco_condividi(sito, c, url, testo=None):
-    testo = testo or f"{c['titolo']} · Il Vangelo di oggi ({c['riferimento']})"
+def vie(sito):
+    righe = "".join(
+        f'<li data-svela><a class="via" href="{e(u)}" rel="noopener">'
+        f'<span class="via__icona">{ICONE[k]}</span>'
+        f'<span><span class="via__nome">{n}</span><span class="via__desc">{e(d)}</span></span>'
+        f'<span class="via__freccia" aria-hidden="true">→</span></a></li>'
+        for k, n, u, d in vie_social(sito))
+    return f'<ul class="vie">{righe}</ul>'
+
+
+def tessera(c, R, oggi=None):
+    d = data_di(c)
+    img = copertina(c)
+    figura = (f'<img src="{R}{img}" alt="" width="540" height="960" loading="lazy">' if img
+              else f'<span class="tessera__vuota">{ICONE["croce"]}</span>')
+    segno = '<span class="tessera__segno">Oggi</span>' if oggi and d == oggi else ""
+    _, _, rif = libro(c.get("riferimento", ""))
+    extra = f" · {e(c['momento'])}" if c.get("momento") else ""
+    return f"""<a class="tessera" href="{R}vangeli/{e(c['id'])}/">
+      <span class="tessera__img">{figura}{segno}
+        <span class="tessera__data"><b>{d.day}</b><small>{GIORNI[d.weekday()][:3]} · {MESI[d.month - 1][:3]}</small></span>
+      </span>
+      <h3 class="tessera__titolo">{e(c['titolo'])}</h3>
+      <p class="tessera__rif">{e(rif)}{extra}</p>
+    </a>"""
+
+
+def blocco_condividi(url, testo, titolo="Condividi la Parola"):
     wa = "https://wa.me/?text=" + quote(f"{testo}\n{url}")
-    return f"""<section class="invito condividi">
-  <p>Ti ha fatto bene? Condividilo con le persone care.</p>
-  <div class="pulsanti">
-    <a class="pulsante pulsante-oro" href="{e(wa)}" rel="noopener" data-condividi data-titolo="{e(testo)}" data-url="{e(url)}">{ICONA_CONDIVIDI} Condividi</a>
+    return f"""<section class="condividi" aria-labelledby="titolo-condividi">
+  <div class="largo" data-svela>
+    <p class="occhiello">Ti ha fatto bene?</p>
+    <h2 class="titolo-sezione" id="titolo-condividi">{titolo}</h2>
+    <p class="sezione-testa__intro">Mandala a una persona cara: basta un tocco.</p>
+    <div class="azioni">
+      <a class="bottone bottone--pieno" href="{e(wa)}" rel="noopener" data-condividi data-titolo="{e(testo)}" data-url="{e(url)}">{ICONE['condividi']} Condividi</a>
+      <button class="bottone bottone--vuoto solo-js" type="button" data-copia="{e(url)}">{ICONE['copia']} <span>Copia il collegamento</span></button>
+    </div>
   </div>
 </section>"""
 
 
-# Sul telefono apre il menu di condivisione del sistema; altrove resta il link a WhatsApp.
-SCRIPT_CONDIVIDI = """<script>
-document.querySelectorAll('[data-condividi]').forEach(function (a) {
-  if (!navigator.share) return;
-  a.addEventListener('click', function (ev) {
-    ev.preventDefault();
-    navigator.share({ title: a.dataset.titolo, text: a.dataset.titolo, url: a.dataset.url }).catch(function () {});
-  });
-});
-</script>"""
+def sfoglia(R, cartella, prec, succ, etichette, tutti):
+    a = (f'<a href="{R}{cartella}/{e(prec["id"])}/"><small>← {etichette[0]}</small><strong>{e(prec["titolo"])}</strong></a>'
+         if prec else "<span></span>")
+    b = (f'<a class="successivo" href="{R}{cartella}/{e(succ["id"])}/"><small>{etichette[1]} →</small><strong>{e(succ["titolo"])}</strong></a>'
+         if succ else "<span></span>")
+    return f'<nav class="sfoglia" aria-label="Sfoglia">{a}{b}<a class="sfoglia__tutti" href="{R}{cartella}/">{tutti}</a></nav>'
 
 
-# ---------------------------------------------------------------- pagine
+def sottotitolo(c, i=2):
+    return (f'<p class="sottotitolo" data-entra style="--i:{i}">{e(c["sottotitolo"])}</p>'
+            if c.get("sottotitolo") else "")
+
+
+# ---------------------------------------------------------------- pagina completa
+
+def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, classe_body="", assoluta=False):
+    R = "/" if assoluta else "../" * percorso.count("/")
+    dominio = sito["dominio"].rstrip("/")
+    corrente = ' aria-current="page"'
+    social = vie_social(sito)
+    contenuto = contenuto.replace("{{ R }}", R)
+    if assoluta:
+        contenuto = contenuto.replace('src="static/', 'src="/static/').replace('href="static/', 'href="/static/')
+    return modello(
+        "base.html",
+        R=R,
+        nome=e(sito["nome"]),
+        titolo_tab=e(sito["nome"] if not titolo else f"{titolo} · {sito['nome']}"),
+        titolo_og=e(titolo or sito["nome"]),
+        descrizione=e(descrizione or sito["descrizione"]),
+        url=e(f"{dominio}/{percorso}"),
+        dominio=e(dominio),
+        classe_body=classe_body,
+        menu="".join(f'<a href="{R}{h}"{corrente if h == attivo else ""}>{n}</a>' for h, n in MENU),
+        menu_pannello="".join(f'<a href="{R}{h}"{corrente if h == attivo else ""}><small>{ROMANI[i]}</small>{n}</a>'
+                              for i, (h, n) in enumerate(MENU)),
+        menu_piede="".join(f'<a href="{R}{h}">{n}</a>' for h, n in MENU),
+        social_icone="".join(f'<a href="{e(u)}" rel="noopener" aria-label="{n}" title="{n}">{ICONE[k]}</a>'
+                             for k, n, u, _ in social),
+        social_nomi="".join(f'<a href="{e(u)}" rel="noopener">{ICONE[k]}{n}</a>' for k, n, u, _ in social),
+        motto=e(sito.get("motto") or sito["descrizione"]),
+        hashtag=e(sito.get("hashtag", "")),
+        contenuto=contenuto,
+    )
+
+
+# ---------------------------------------------------------------- le pagine
 
 def home(sito, vangeli, santi, oggi):
-    if not vangeli:
-        corpo = f"""<section class="apertura">
-  <img class="logo-grande" src="static/img/logo.png" alt="Logo di {e(sito['nome'])}" width="85" height="170">
-  <h1>{e(sito['nome'])}</h1>
-  <p class="sottotitolo">{e(sito['descrizione'])}</p>
-</section>"""
-        return pagina(sito, "", "", corpo, attivo="")
-
-    c = vangeli[-1]  # il più recente pubblicato
+    c = vangeli[-1]
     d = data_di(c)
     e_oggi = d == oggi
-    etichetta = "Vangelo di oggi" if e_oggi else "Ultimo Vangelo"
-    extra = f" · {e(momento(c))}" if momento(c) else ""
-    frase = f'<p class="frase">{e(c["frase"])}</p>' if c.get("frase") else ""
-    sotto = f'<p class="sottotitolo-giorno">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
-    vangelo = c["riferimento"].split(" ")[0] in ("Mt", "Mc", "Lc", "Gv")
-    etichetta_lettura = ("Leggi il Vangelo" if vangelo else "Leggi la Parola") + (" di oggi" if e_oggi else "")
-    primi = paragrafi(c.get("testo"))
-    anteprima = ""
-    if primi:
-        inizio = primi[0].replace("\n", " ")
-        if len(inizio) > 220:
-            inizio = inizio[:220].rsplit(" ", 1)[0] + "…"
-        anteprima = f'<p class="anteprima">{e(inizio)}</p>'
+    _, intestazione, rif = libro(c["riferimento"])
+    quando = ("Il Vangelo di oggi" if e_vangelo(c) else "La Parola di oggi") if e_oggi else "L'ultimo Vangelo"
+    extra = f" · {momento(c)}" if momento(c) else ""
+    link = f"vangeli/{c['id']}/"
 
-    precedenti = "".join(voce(x, "", "vangeli") for x in reversed(vangeli[-4:-1]))
-    blocco_prec = f"""<h2>I giorni scorsi</h2>
-<ul class="elenco">{precedenti}</ul>
-<div class="pulsanti"><a class="pulsante pulsante-vuoto" href="vangeli/">Tutti i Vangeli</a></div>""" if precedenti else ""
+    passati = [v for v in reversed(vangeli) if v is not c][:12]
+    cammino = ""
+    if passati:
+        voci = "".join(f"<li>{tessera(v, '')}</li>" for v in passati)
+        cammino = f"""<section class="cammino" aria-labelledby="titolo-cammino" data-binario>
+  <div class="largo">
+    <header class="sezione-testa sezione-testa--riga" data-svela>
+      <div>
+        <p class="occhiello">Il cammino di questi giorni</p>
+        <h2 class="titolo-sezione" id="titolo-cammino">I Vangeli che abbiamo letto</h2>
+      </div>
+      <div class="binario__comandi">
+        <button type="button" data-prec aria-label="Indietro">{ICONE['sinistra']}</button>
+        <button type="button" data-succ aria-label="Avanti">{ICONE['destra']}</button>
+      </div>
+    </header>
+  </div>
+  <ul class="binario" data-svela>{voci}</ul>
+  <div class="largo cammino__fondo"><a class="freccia" href="vangeli/">Tutti i Vangeli <span aria-hidden="true">→</span></a></div>
+</section>"""
 
+    usciti = [s for s in santi if data_di(s) <= oggi]
     blocco_santo = ""
-    santi_usciti = [s for s in santi if data_di(s) <= oggi]
-    if santi_usciti:
-        s = santi_usciti[-1]
+    if usciti:
+        s = usciti[-1]
         img, _ = immagine_santo(s, 1)
-        blocco_santo = f"""<section class="scheda scheda-santo">
-  <img class="santo-miniatura" src="{img}" alt="" width="120" height="150" loading="lazy">
-  <div>
-    <span class="etichetta">Santo del giorno</span>
-    <h3>{e(s['titolo'])}</h3>
-    <p class="tenue">{e(s.get('frase', ''))}</p>
-    <a href="santi/{e(s['id'])}/">Leggi la sua storia →</a>
+        ds = data_di(s)
+        etichetta = "Il santo di oggi" if ds == oggi else f"Ricordiamo · {ds.day} {MESI[ds.month - 1]}"
+        storia = paragrafi(s.get("storia"))
+        blocco_santo = f"""<section class="santo-home" aria-labelledby="titolo-santo">
+  <div class="largo santo-home__griglia">
+    <a class="ritratto" href="santi/{e(s['id'])}/" data-svela tabindex="-1" aria-hidden="true">
+      <img src="{img}" alt="" width="800" height="1000" loading="lazy">
+    </a>
+    <div class="santo-home__testo" data-svela>
+      <p class="occhiello">{e(etichetta)}</p>
+      <h2 class="titolo-sezione" id="titolo-santo">{e(s['titolo'])}</h2>
+      <p class="sottotitolo">{e(s.get('sottotitolo', ''))}</p>
+      <p class="citazione">{e(s.get('frase', ''))}</p>
+      <p class="santo-home__estratto">{e(storia[0]) if storia else ''}</p>
+      <a class="freccia" href="santi/{e(s['id'])}/">Leggi la sua storia <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>"""
 
-    eroe = f"""<section class="eroe">
-  <div class="contenitore eroe-contenuto">
-    <img class="logo-grande" src="static/img/logo.png" alt="Logo di {e(sito['nome'])}: un sentiero dorato che sale verso la croce" width="85" height="170">
-    <p class="eroe-nome">{e(sito['nome'])}</p>
-    <span class="filetto" aria-hidden="true"></span>
-    <p class="sottotitolo">{e(sito.get('motto') or sito['descrizione'])}</p>
-  </div>
-</section>"""
-
-    corpo = f"""<section class="scheda-oggi" aria-labelledby="titolo-oggi">
-  <span class="etichetta">{etichetta} · {e(data_breve(d))}{extra}</span>
-  <h1 id="titolo-oggi">{e(c['titolo'])}</h1>
-  {sotto}
-  <p class="riferimento">{e(c['riferimento'])}</p>
-  {frase}
-  {anteprima}
-  <div class="pulsanti">
-    <a class="pulsante pulsante-oro" href="vangeli/{e(c['id'])}/">{etichetta_lettura}</a>
-  </div>
-  <p class="altre-vie">Guarda il video su {altre_vie(c, sito)}</p>
-</section>
-
-{DIVISORE}
-
-{blocco_prec}
-
-{blocco_santo}
-
-<section class="scheda invito">
-  <h2 style="margin-top:0">Preghiamo insieme, ogni giorno</h2>
-  <p class="tenue">Un Vangelo al giorno, spiegato in modo semplice. Seguici dove preferisci e condividilo con le persone care.</p>
-  {pulsanti_social(sito)}
-</section>"""
-    return pagina(sito, "", "", corpo, attivo="", eroe=eroe)
+    corpo = modello(
+        "home.html",
+        etichetta=e(f"{quando} · {data_breve(d)}{extra}"),
+        titolo=e(c["titolo"]),
+        sottotitolo=sottotitolo(c),
+        riferimento=e(rif),
+        link_lettura=link,
+        etichetta_lettura="Leggi il Vangelo" if e_vangelo(c) else "Leggi la Parola",
+        icona_play=ICONE["play"],
+        piattaforme=piattaforme(sito, c),
+        video_eroe=blocco_video(sito, c, "", ' data-entra style="--i:5"'),
+        libro=e(intestazione),
+        estratto=estratto(c) or f"<p>{e(c['titolo'])}</p>",
+        blocco_cammino=cammino,
+        blocco_santo=blocco_santo,
+        vie=vie(sito),
+    )
+    return pagina(sito, "", "", corpo, attivo="", classe_body="con-eroe")
 
 
-def archivio_vangeli(sito, vangeli):
-    righe, mese_corrente = [], None
+def archivio(sito, vangeli, oggi):
+    gruppi = {}
     for c in reversed(vangeli):
         d = data_di(c)
-        chiave = (d.year, d.month)
-        if chiave != mese_corrente:
-            if mese_corrente:
-                righe.append("</ul>")
-            righe.append(f'<h2 class="mese">{MESI[d.month - 1]} {d.year}</h2><ul class="elenco">')
-            mese_corrente = chiave
-        righe.append(voce(c, "../", "vangeli"))
-    if mese_corrente:
-        righe.append("</ul>")
-    elenco = "\n".join(righe) or '<p class="tenue">Il primo Vangelo arriva presto.</p>'
-    corpo = f"""<span class="etichetta">Archivio</span>
-<h1>Tutti i Vangeli</h1>
-<p class="tenue">Il Vangelo di ogni giorno, da leggere e da guardare. Tocca un giorno per aprirlo.</p>
-{elenco}"""
-    return pagina(sito, "vangeli/", "Archivio Vangeli", corpo,
-                  descrizione="L'archivio di tutti i reel del Vangelo del giorno de Il Cammino di Gesù.",
-                  attivo="vangeli/")
+        gruppi.setdefault((d.year, d.month), []).append(c)
+    corpo = ""
+    for (anno, mese), voci in gruppi.items():
+        n = len(voci)
+        tessere = "".join(f"<li data-svela>{tessera(c, '{{ R }}', oggi)}</li>" for c in voci)
+        corpo += f"""<section class="gruppo" aria-labelledby="mese-{anno}-{mese}">
+  <header class="gruppo__testa" data-svela>
+    <h2 id="mese-{anno}-{mese}">{MESI[mese - 1].capitalize()} {anno}</h2>
+    <span>{n} {'lettura' if n == 1 else 'letture'}</span>
+  </header>
+  <ul class="griglia griglia--vangeli">{tessere}</ul>
+</section>"""
+    contenuto = modello("elenco.html", occhiello="Archivio", titolo="Vangeli",
+                        intro="Il Vangelo di ogni giorno, dal primo passo del cammino a oggi. "
+                              "Scegli un giorno per leggerlo e guardare il video.",
+                        corpo=corpo)
+    return pagina(sito, "vangeli/", "Vangeli", contenuto, attivo="vangeli/",
+                  descrizione="Tutti i Vangeli del giorno di Il Cammino di Gesù, da leggere e da guardare.")
 
 
 def scheda_vangelo(sito, c, prec, succ):
-    radice = "../../"
+    R = "../../"
     d = data_di(c)
-    extra = f" · {e(momento(c))}" if momento(c) else ""
-    frase = f'<p class="frase">{e(c["frase"])}</p>' if c.get("frase") else ""
-    sotto = f'<p class="sottotitolo-giorno">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
-    nav = '<nav class="navigazione" aria-label="Altri giorni">'
-    nav += (f'<a href="{radice}vangeli/{e(prec["id"])}/"><small>← Giorno prima</small>{e(prec["titolo"])}</a>'
-            if prec else "<span></span>")
-    nav += (f'<a class="successivo" href="{radice}vangeli/{e(succ["id"])}/"><small>Giorno dopo →</small>{e(succ["titolo"])}</a>'
-            if succ else "<span></span>")
-    nav += "</nav>"
-    nav += f'<p class="torna"><a href="{radice}vangeli/">Tutti i Vangeli</a></p>'
-
+    _, intestazione, rif = libro(c["riferimento"])
+    extra = f" · {momento(c)}" if momento(c) else ""
     testo = testo_html(c.get("testo"))
     if testo:
+        primo = paragrafi(c["testo"])[0]
+        classi = "testo-sacro" + (" testo-sacro--capolettera" if len(primo) > 120 else "")
+        fine = "Parola del Signore." if e_vangelo(c) else "Parola di Dio."
         fonte = f'<p class="fonte">{e(sito["fonte_testo"])}</p>' if sito.get("fonte_testo") else ""
-        primo = paragrafi(c.get("testo"))[0]
-        capolettera = " con-capolettera" if len(primo) > 120 else ""
-        corpo_testo = f'<div class="testo-sacro{capolettera}">{testo}</div>{fonte}'
+        corpo_testo = f'<div class="{classi}" data-svela>{testo}</div><p class="lettura__fine" data-svela>{fine}</p>{fonte}'
     else:
-        corpo_testo = (f'<p class="tenue">Il testo completo sarà presto qui. Intanto puoi leggerlo su Vatican News.</p>'
-                       f'<p><a class="pulsante pulsante-vuoto" href="{e(link_vaticannews(d))}" rel="noopener">'
-                       f'Leggi il Vangelo del {d.day} {MESI[d.month - 1]}</a></p>')
+        corpo_testo = (f'<div class="lettura__vuota"><p>Il testo completo sarà presto qui. Intanto puoi leggerlo su Vatican News.</p>'
+                       f'<a class="bottone bottone--vuoto" href="{e(link_vaticannews(d))}" rel="noopener">'
+                       f'Leggi il Vangelo del {d.day} {MESI[d.month - 1]}</a></div>')
     spiegazione = testo_html(c.get("spiegazione"))
-    blocco_spiegazione = f"""<section class="lettura" aria-labelledby="titolo-spiegazione">
-  <span class="etichetta">Da meditare</span>
-  <h2 id="titolo-spiegazione">In parole semplici</h2>
-  <div class="testo-spiegazione">{spiegazione}</div>
+    blocco_spiegazione = f"""<section class="spiegazione" aria-labelledby="titolo-spiegazione">
+  <div class="colonna" data-svela>
+    <p class="occhiello">Da meditare</p>
+    <h2 class="titolo-sezione" id="titolo-spiegazione">In parole semplici</h2>
+    <div class="testo-corrente">{spiegazione}</div>
+  </div>
 </section>""" if spiegazione else ""
 
+    tipo = "Vangelo" if e_vangelo(c) else "Parola"
     url = sito["dominio"].rstrip("/") + f"/vangeli/{c['id']}/"
-    corpo = f"""<header class="intestazione-giorno">
-  <span class="etichetta">Vangelo del giorno · {e(data_lunga(d))}{extra}</span>
-  <h1>{e(c['titolo'])}</h1>
-  {sotto}
-  <p class="riferimento">{e(c['riferimento'])}</p>
-  {frase}
-</header>
-
-{blocco_video(c, sito, radice)}
-
-<section class="lettura" aria-labelledby="titolo-vangelo">
-  <span class="etichetta">La Parola</span>
-  <h2 id="titolo-vangelo">{e(intestazione_lettura(c['riferimento']))}</h2>
-  {corpo_testo}
-</section>
-
-{blocco_spiegazione}
-
-{blocco_condividi(sito, c, url)}
-{nav}"""
-    desc = f"Vangelo del {data_lunga(d)}: {titolo_completo(c)} ({c['riferimento']}). Da leggere e da guardare."
-    return pagina(sito, f"vangeli/{c['id']}/", f"{c['titolo']} · {data_breve(d)}", corpo,
-                  descrizione=desc, attivo="vangeli/", script=SCRIPT_CONDIVIDI)
-
-
-LIBRI = {"Mt": "Dal Vangelo secondo Matteo", "Mc": "Dal Vangelo secondo Marco",
-         "Lc": "Dal Vangelo secondo Luca", "Gv": "Dal Vangelo secondo Giovanni",
-         "Is": "Dal libro del profeta Isaia"}
-
-
-def intestazione_lettura(riferimento):
-    sigla = riferimento.split(" ")[0]
-    return LIBRI.get(sigla, riferimento)
+    corpo = modello(
+        "vangelo.html",
+        R=R,
+        data_breve=e(f"{d.day} {MESI[d.month - 1]}"),
+        etichetta=e(f"{tipo} del giorno · {data_lunga(d)}{extra}"),
+        titolo=e(c["titolo"]),
+        sottotitolo=sottotitolo(c),
+        riferimento=e(rif),
+        video=blocco_video(sito, c, R, ' data-entra style="--i:4"'),
+        libro=e(intestazione),
+        ornamento=ORNAMENTO,
+        corpo_testo=corpo_testo,
+        spiegazione=blocco_spiegazione,
+        condividi=blocco_condividi(url, f"{c['titolo']} · {'Il Vangelo' if e_vangelo(c) else 'La Parola'} "
+                                        f"del {d.day} {MESI[d.month - 1]} ({c['riferimento']})"),
+        sfoglia=sfoglia(R, "vangeli", prec, succ, ("Giorno prima", "Giorno dopo"), "Tutti i Vangeli"),
+    )
+    return pagina(sito, f"vangeli/{c['id']}/", f"{c['titolo']} · {data_breve(d)}", corpo, attivo="vangeli/",
+                  descrizione=f"{tipo} del {data_lunga(d)}: {c['titolo']} ({rif}). Da leggere e da guardare.")
 
 
 def pagina_santi(sito, santi, oggi):
-    usciti = [s for s in santi if data_di(s) <= oggi]
+    usciti = [s for s in reversed(santi) if data_di(s) <= oggi]
     futuri = [s for s in santi if data_di(s) > oggi]
-    elenco = "".join(voce(s, "../", "santi") for s in reversed(usciti))
-    elenco += "".join(voce(s, "../", "santi", futura=True) for s in futuri)
-    corpo = f"""<span class="etichetta">Santo del giorno</span>
-<h1>I Santi</h1>
-<p class="tenue">Storie brevi di santi da conoscere, con una piccola preghiera per pregare insieme a loro.</p>
-<ul class="elenco">{elenco or '<li class="tenue">Presto le prime storie.</li>'}</ul>"""
-    return pagina(sito, "santi/", "Santi", corpo,
-                  descrizione="Il Santo del giorno: una breve storia e una piccola preghiera.",
-                  attivo="santi/")
+    corpo = ""
+    if usciti:
+        voci = ""
+        for s in usciti:
+            img, _ = immagine_santo(s, 1)
+            d = data_di(s)
+            voci += (f'<li data-svela><a class="santo-voce" href="{{{{ R }}}}santi/{e(s["id"])}/">'
+                     f'<span class="ritratto"><img src="{{{{ R }}}}{img}" alt="" width="800" height="1000" loading="lazy"></span>'
+                     f'<span class="santo-voce__data">{d.day} {MESI[d.month - 1]}</span>'
+                     f'<span class="santo-voce__nome">{e(s["titolo"])}</span>'
+                     f'<span class="santo-voce__ruolo">{e(s.get("sottotitolo", ""))}</span></a></li>')
+        corpo += f'<section class="gruppo" aria-label="Santi già ricordati"><ul class="griglia">{voci}</ul></section>'
+    if futuri:
+        righe = "".join(f'<li><b>{e(data_breve(data_di(s)))}</b><a href="{{{{ R }}}}santi/{e(s["id"])}/">{e(s["titolo"])}</a>'
+                        f'<span>{e(s.get("sottotitolo", ""))}</span></li>' for s in futuri)
+        corpo += f"""<section class="gruppo" aria-labelledby="titolo-prossimi">
+  <header class="gruppo__testa" data-svela><h2 id="titolo-prossimi">Nei prossimi giorni</h2><span>In calendario</span></header>
+  <ul class="calendario" data-svela>{righe}</ul>
+</section>"""
+    contenuto = modello("elenco.html", occhiello="Testimoni della fede", titolo="Santi",
+                        intro="Uomini e donne che hanno camminato con Gesù. Per ognuno, la sua storia raccontata "
+                              "in modo semplice e una piccola preghiera.",
+                        corpo=corpo)
+    return pagina(sito, "santi/", "Santi", contenuto, attivo="santi/",
+                  descrizione="Le storie dei santi, raccontate in modo semplice, con una piccola preghiera.")
 
 
 def scheda_santo(sito, s, prec, succ):
-    radice = "../../"
+    R = "../../"
     d = data_di(s)
-    img1, vera1 = immagine_santo(s, 1)
+    img1, _ = immagine_santo(s, 1)
     img2, vera2 = immagine_santo(s, 2)
     storia = paragrafi(s.get("storia"))
-    figura2 = (f'<figure class="santo-figura santo-figura-piccola"><img src="{img2}" alt="{e(s["titolo"])}" '
-               f'width="800" height="1000" loading="lazy"></figure>')
-    # La seconda immagine va a metà racconto.
+    # La seconda immagine, se c'è, va a metà della storia (senza immagine vera non mettiamo un secondo segnaposto).
     meta = (len(storia) + 1) // 2
-    corpo_storia = "".join(f"<p>{e(p)}</p>" for p in storia[:meta]) + figura2 + \
-                   "".join(f"<p>{e(p)}</p>" for p in storia[meta:])
-    credito = s.get("credito_immagini") or ("" if (vera1 or vera2) else "Immagini segnaposto: le illustrazioni arrivano presto.")
-    credito_html = f'<p class="fonte">{e(credito)}</p>' if credito else ""
-    preghiera = testo_html(s.get("preghiera"))
-    blocco_preghiera = f"""<section class="preghiera" aria-labelledby="titolo-preghiera">
-  {ICONA_CANDELA}
-  <h2 id="titolo-preghiera">Preghiamo insieme</h2>
-  <div class="preghiera-testo">{preghiera}</div>
-</section>""" if preghiera else ""
+    html_storia = "".join(f"<p>{e(p)}</p>" for p in storia[:meta])
+    if vera2:
+        html_storia += (f'</div><figure class="figura-storia" data-svela><img src="{R}{img2}" alt="{e(s["titolo"])}" '
+                        f'width="800" height="1000" loading="lazy"></figure><div class="testo-sacro" data-svela>')
+    html_storia += "".join(f"<p>{e(p)}</p>" for p in storia[meta:])
+    credito = f'<p class="credito">{e(s["credito_immagini"])}</p>' if s.get("credito_immagini") else ""
 
-    nav = '<nav class="navigazione" aria-label="Altri santi">'
-    nav += (f'<a href="{radice}santi/{e(prec["id"])}/"><small>← Santo precedente</small>{e(prec["titolo"])}</a>'
-            if prec else "<span></span>")
-    nav += (f'<a class="successivo" href="{radice}santi/{e(succ["id"])}/"><small>Santo seguente →</small>{e(succ["titolo"])}</a>'
-            if succ else "<span></span>")
-    nav += "</nav>"
-    nav += f'<p class="torna"><a href="{radice}santi/">Tutti i santi</a></p>'
+    righe = [r.strip() for r in (s.get("preghiera") or "").split("\n") if r.strip()]
+    preghiera = f"""<section class="preghiera" aria-labelledby="titolo-preghiera">
+  <div class="largo" data-svela>
+    <span class="preghiera__croce">{ICONE['croce']}</span>
+    <p class="occhiello" id="titolo-preghiera">Preghiamo insieme</p>
+    <div class="preghiera__testo">{''.join(f'<p>{e(r)}</p>' for r in righe)}</div>
+  </div>
+</section>""" if righe else ""
 
     url = sito["dominio"].rstrip("/") + f"/santi/{s['id']}/"
-    corpo = f"""<header class="intestazione-giorno">
-  <span class="etichetta">Santo del giorno · {e(data_lunga(d))}</span>
-  <h1>{e(s['titolo'])}</h1>
-  <p class="sottotitolo-giorno">{e(s.get('sottotitolo', ''))}</p>
-  <p class="frase">{e(s.get('frase', ''))}</p>
-</header>
-
-<figure class="santo-figura"><img src="{img1}" alt="{e(s['titolo'])}" width="800" height="1000"></figure>
-
-<section class="lettura" aria-labelledby="titolo-storia">
-  <span class="etichetta">La sua storia</span>
-  <h2 id="titolo-storia">Chi era {e(s['titolo'])}</h2>
-  <div class="testo-spiegazione">{corpo_storia}</div>
-  {credito_html}
-</section>
-
-{blocco_preghiera}
-
-{blocco_condividi(sito, s, url, f"{s['titolo']} · {s.get('frase', '')}")}
-{nav}"""
-    return pagina(sito, f"santi/{s['id']}/", s["titolo"], corpo,
-                  descrizione=f"{s['titolo']}: {s.get('frase', '')}. La sua storia e una piccola preghiera.",
-                  attivo="santi/", script=SCRIPT_CONDIVIDI)
+    corpo = modello(
+        "santo.html",
+        R=R,
+        data_breve=e(f"{d.day} {MESI[d.month - 1]}"),
+        etichetta=e(f"Memoria · {data_lunga(d)}"),
+        titolo=e(s["titolo"]),
+        sottotitolo=e(s.get("sottotitolo", "")),
+        frase=e(s.get("frase", "")),
+        immagine=R + img1,
+        alt_immagine=e(s["titolo"]),
+        ornamento=ORNAMENTO,
+        storia=html_storia,
+        credito=credito,
+        preghiera=preghiera,
+        condividi=blocco_condividi(url, f"{s['titolo']} · {s.get('frase', '')}", "Condividi la sua storia"),
+        sfoglia=sfoglia(R, "santi", prec, succ, ("Santo precedente", "Santo seguente"), "Tutti i santi"),
+    )
+    return pagina(sito, f"santi/{s['id']}/", s["titolo"], corpo, attivo="santi/",
+                  descrizione=f"{s['titolo']}: {s.get('frase', '')}. La sua storia e una piccola preghiera.")
 
 
 def chi_siamo(sito):
-    corpo = f"""<span class="etichetta">Il progetto</span>
-<h1>Chi siamo</h1>
-<div class="scheda">
-  <p><strong>{e(sito['nome'])}</strong> è un piccolo progetto cattolico nato il 17 dicembre 2026.</p>
-  <p>Qui trovi il Vangelo di ogni giorno da leggere con calma, con poche righe che lo spiegano in modo semplice, e la storia di un santo con una piccola preghiera.</p>
-  <p>Ogni giorno lo raccontiamo anche in un breve video, che puoi guardare su Instagram, su Facebook o nel nostro canale WhatsApp.</p>
-  <p>Lo scopo è uno solo: pregare in modo semplice, ogni giorno, insieme. E condividere la Parola con le persone care.</p>
-  <p class="tenue">I video sono realizzati con l'aiuto dell'intelligenza artificiale e su Instagram portano l'etichetta dei contenuti AI.</p>
-</div>
-<div class="scheda invito">
-  <h2 style="margin-top:0">Cammina con noi</h2>
-  {pulsanti_social(sito)}
-</div>"""
+    corpo = modello("chi-siamo.html", nome=e(sito["nome"]), ornamento=ORNAMENTO, vie=vie(sito))
     return pagina(sito, "chi-siamo/", "Chi siamo", corpo, attivo="chi-siamo/")
 
 
 def seguici(sito):
-    corpo = f"""<span class="etichetta">Contatti</span>
-<h1>Seguici</h1>
-<p class="tenue">Ogni giorno il video del Vangelo arriva su Instagram, su Facebook e nel canale WhatsApp. Scegli dove seguirci per non perderlo.</p>
-{pulsanti_social(sito, "pulsanti-larghi")}
-<div class="scheda invito">
-  <p>Usa l'hashtag <strong class="riferimento">{e(sito['hashtag'])}</strong> quando condividi i nostri video.</p>
-</div>"""
+    corpo = modello("seguici.html", vie=vie(sito), hashtag=e(sito.get("hashtag", "")))
     return pagina(sito, "seguici/", "Seguici", corpo, attivo="seguici/")
 
 
 def pagina_404(sito):
-    # Percorsi assoluti: la 404 viene servita da qualsiasi indirizzo.
-    corpo = """<section class="apertura">
-  <img class="logo-grande" src="/static/img/logo.png" alt="" width="85" height="170">
-  <h1>Pagina non trovata</h1>
-  <p class="sottotitolo">Questo sentiero non porta da nessuna parte. Torna al Vangelo di oggi.</p>
-  <div class="pulsanti"><a class="pulsante pulsante-oro" href="/">Vai alla home</a></div>
-</section>"""
-    testo = pagina(sito, "", "Pagina non trovata", corpo)
-    return testo.replace('href="static/', 'href="/static/').replace('src="static/', 'src="/static/')
+    corpo = modello("404.html", ornamento=ORNAMENTO)
+    return pagina(sito, "", "Pagina non trovata", corpo, assoluta=True)
 
 
 # ---------------------------------------------------------------- generazione
 
 def scrivi(percorso, testo):
-    f = USCITA / percorso / "index.html" if not percorso.endswith(".html") else USCITA / percorso
+    f = USCITA / percorso if percorso.endswith(".html") else USCITA / percorso / "index.html"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(testo, encoding="utf-8")
 
@@ -608,22 +569,22 @@ def main():
     chiave = lambda c: (c["data"], ordine.get(c.get("momento", ""), 1))
     vangeli = sorted((c for c in tutti if c["tipo"] == "vangelo" and data_di(c) <= oggi), key=chiave)
     santi = sorted((c for c in tutti if c["tipo"] == "santo"), key=chiave)
+    if not vangeli:
+        raise SystemExit("Errore: nessun Vangelo con data di oggi o precedente.")
 
     if USCITA.exists():
         shutil.rmtree(USCITA)
     shutil.copytree(STATICI, USCITA / "static", ignore=shutil.ignore_patterns(".DS_Store", ".gitkeep"))
 
     scrivi("", home(sito, vangeli, santi, oggi))
-    scrivi("vangeli/", archivio_vangeli(sito, vangeli))
+    scrivi("vangeli/", archivio(sito, vangeli, oggi))
     for i, c in enumerate(vangeli):
-        prec = vangeli[i - 1] if i > 0 else None
-        succ = vangeli[i + 1] if i + 1 < len(vangeli) else None
-        scrivi(f"vangeli/{c['id']}/", scheda_vangelo(sito, c, prec, succ))
+        scrivi(f"vangeli/{c['id']}/", scheda_vangelo(sito, c, vangeli[i - 1] if i else None,
+                                                     vangeli[i + 1] if i + 1 < len(vangeli) else None))
     scrivi("santi/", pagina_santi(sito, santi, oggi))
     for i, s in enumerate(santi):
-        prec = santi[i - 1] if i > 0 else None
-        succ = santi[i + 1] if i + 1 < len(santi) else None
-        scrivi(f"santi/{s['id']}/", scheda_santo(sito, s, prec, succ))
+        scrivi(f"santi/{s['id']}/", scheda_santo(sito, s, santi[i - 1] if i else None,
+                                                 santi[i + 1] if i + 1 < len(santi) else None))
     scrivi("chi-siamo/", chi_siamo(sito))
     scrivi("seguici/", seguici(sito))
     scrivi("404.html", pagina_404(sito))

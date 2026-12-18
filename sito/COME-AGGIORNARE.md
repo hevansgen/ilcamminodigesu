@@ -94,10 +94,17 @@ In `static/copertine/`, con il nome uguale all'`id` del Vangelo (es. `2026-12-26
 
 - **Apertura della home:** `static/img/apertura.jpg` (computer, 16:9) e `static/img/apertura-mobile.jpg` (telefono, 4:5).
 - **Anteprima dei link condivisi:** `static/img/og.jpg` (1200×630, con il logo già sopra).
-- **Ornamenti:** `static/img/grafica/divisore.svg` (filetto con croce) e `santo-segnaposto.svg` (riquadro sobrio per i santi senza immagine).
-- **Caratteri:** Cormorant Garamond (titoli, preghiere) e Inter (testo, menu), ospitati in `static/font/`.
+- **Segnaposto dei santi:** `static/img/grafica/santo-segnaposto.svg`, una nicchia ad arco con la croce. Compare finché non carichi `static/santi/<id>-1.jpg`.
+- **Caratteri:** Cormorant Garamond (titoli, letture, preghiere) e Inter (menu, etichette, pulsanti), ospitati in `static/font/`.
 
 Per sostituire un'immagine, usa lo stesso nome file.
+
+## Come è fatto il sito
+
+- `contenuti.json`: tutti i testi (Vangeli, santi, link dei profili).
+- `modelli/`: le pagine in HTML semplice (`base.html` è la cornice comune, poi `home.html`, `vangelo.html`, `santo.html`, `elenco.html`, `chi-siamo.html`, `seguici.html`, `404.html`). I segnaposto tra doppie graffe, come `{{ titolo }}`, vengono riempiti dal generatore.
+- `static/stile.css`: tutta la grafica. `static/sito.js`: piccoli movimenti (intestazione, menu del telefono, comparse, barra di lettura, condivisione). Il sito funziona anche senza.
+- `genera.py`: unisce contenuti e modelli e scrive il sito in `pubblico/`. Non serve installare nulla.
 
 ## Generare il sito sul computer
 

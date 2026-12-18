@@ -1,0 +1,30 @@
+<section class="testa-pagina" aria-labelledby="titolo-vangelo">
+  <div class="largo testa-vangelo">
+    <div class="testa-vangelo__testo">
+      <p class="briciole"><a href="{{ R }}vangeli/">Vangeli</a> <span aria-hidden="true">/</span> {{ data_breve }}</p>
+      <p class="occhiello" data-entra style="--i:0">{{ etichetta }}</p>
+      <h1 class="titolo-pagina" id="titolo-vangelo" data-entra style="--i:1">{{ titolo }}</h1>
+      {{ sottotitolo }}
+      <p class="riferimento" data-entra style="--i:3">{{ riferimento }}</p>
+    </div>
+    {{ video }}
+  </div>
+</section>
+
+<article class="carta lettura" data-lettura aria-labelledby="titolo-lettura">
+  <div class="colonna">
+    <header class="lettura__testa" data-svela>
+      <p class="occhiello">La Parola</p>
+      <h2 class="lettura__libro" id="titolo-lettura">{{ libro }}</h2>
+      <p class="riferimento">{{ riferimento }}</p>
+      {{ ornamento }}
+    </header>
+    {{ corpo_testo }}
+  </div>
+</article>
+
+{{ spiegazione }}
+
+{{ condividi }}
+
+<div class="largo">{{ sfoglia }}</div>

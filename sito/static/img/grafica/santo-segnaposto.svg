@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
-<!-- Segnaposto sobrio per i santi senza immagine. Sostituisci con static/santi/<id>-1.jpg e -2.jpg (800x1000). -->
-<rect width="800" height="1000" fill="#0F2241"/>
-<rect x="40" y="40" width="720" height="920" fill="none" stroke="#D4AF37" stroke-opacity=".35" stroke-width="2"/>
-<rect x="396" y="400" width="8" height="200" fill="#D4AF37" opacity=".8"/>
-<rect x="340" y="450" width="120" height="8" fill="#D4AF37" opacity=".8"/>
+<!-- Segnaposto per i santi senza immagine: una nicchia ad arco con la croce. Sostituisci con static/santi/<id>-1.jpg (800x1000). -->
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12274A"/><stop offset="1" stop-color="#0A182E"/></linearGradient></defs>
+<rect width="800" height="1000" fill="url(#g)"/>
+<path d="M210 880V420a190 190 0 0 1 380 0v460" fill="none" stroke="#D4AF37" stroke-opacity=".42" stroke-width="2"/>
+<path d="M240 880V424a160 160 0 0 1 320 0v456" fill="none" stroke="#D4AF37" stroke-opacity=".18" stroke-width="1.5"/>
+<line x1="150" y1="880" x2="650" y2="880" stroke="#D4AF37" stroke-opacity=".42" stroke-width="2"/>
+<rect x="397" y="470" width="6" height="190" fill="#D4AF37" opacity=".75"/>
+<rect x="352" y="520" width="96" height="6" fill="#D4AF37" opacity=".75"/>
 </svg>

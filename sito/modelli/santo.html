@@ -1,0 +1,32 @@
+<section class="testa-pagina" aria-labelledby="titolo-santo">
+  <div class="largo testa-santo">
+    <div class="testa-santo__testo">
+      <p class="briciole"><a href="{{ R }}santi/">Santi</a> <span aria-hidden="true">/</span> {{ data_breve }}</p>
+      <p class="occhiello" data-entra style="--i:0">{{ etichetta }}</p>
+      <h1 class="titolo-pagina" id="titolo-santo" data-entra style="--i:1">{{ titolo }}</h1>
+      <p class="sottotitolo" data-entra style="--i:2">{{ sottotitolo }}</p>
+      <p class="citazione" data-entra style="--i:3">{{ frase }}</p>
+    </div>
+    <figure class="ritratto testa-santo__ritratto" data-entra style="--i:2">
+      <img src="{{ immagine }}" alt="{{ alt_immagine }}" width="800" height="1000">
+    </figure>
+  </div>
+</section>
+
+<article class="carta lettura" data-lettura aria-labelledby="titolo-storia">
+  <div class="colonna">
+    <header class="lettura__testa" data-svela>
+      <p class="occhiello">La sua storia</p>
+      <h2 class="lettura__libro" id="titolo-storia">Chi era {{ titolo }}</h2>
+      {{ ornamento }}
+    </header>
+    <div class="testo-sacro testo-sacro--capolettera" data-svela>{{ storia }}</div>
+    {{ credito }}
+  </div>
+</article>
+
+{{ preghiera }}
+
+{{ condividi }}
+
+<div class="largo">{{ sfoglia }}</div>
