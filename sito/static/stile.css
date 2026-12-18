@@ -152,16 +152,42 @@ p { margin: 0 0 16px; }
 
 /* Video */
 .video {
-  margin: 24px auto 8px; max-width: 400px;
-  border-radius: var(--raggio); overflow: hidden;
-  border: 1px solid var(--bordo); background: var(--notte-scura);
+  display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center;
+  margin-top: 24px; padding: 20px;
+  background: linear-gradient(180deg, var(--notte-chiara), var(--notte-scura));
+  border: 1px solid var(--bordo); border-radius: var(--raggio);
+  text-align: center;
 }
-.video-segnaposto { aspect-ratio: 9 / 16; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; position: relative; }
-.video-segnaposto img.fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
-.video-segnaposto:has(.fondo) { justify-content: flex-end; }
-.video-segnaposto img.logo { height: 140px; width: auto; opacity: 0.9; position: relative; }
-.video-segnaposto > *:not(.fondo) { position: relative; }
-.video iframe { display: block; width: 100%; height: 720px; border: 0; background: #fff; }
+.video-copertina { width: 100%; max-width: 190px; margin: 0 auto; border-radius: 14px; aspect-ratio: 9 / 16; object-fit: cover; }
+.video-logo { height: 110px; width: auto; margin: 0 auto; filter: drop-shadow(0 0 20px rgba(232, 199, 102, 0.3)); }
+.video-scelta h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.video-scelta p { margin-bottom: 12px; }
+@media (min-width: 620px) {
+  .video { grid-template-columns: 220px 1fr; text-align: left; }
+  .video-copertina { max-width: 220px; }
+  .video-scelta .nota-ai { text-align: left; margin-left: 0; }
+}
+
+/* Scelta della piattaforma */
+.piattaforme { display: grid; gap: 10px; }
+.piattaforme .pulsante { width: 100%; justify-content: center; }
+.piattaforme-compatte { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); max-width: 460px; margin: 0 auto; }
+.piattaforme-compatte .pulsante { min-height: 46px; padding: 8px 12px; font-size: 0.9rem; gap: 6px; }
+.piattaforme-compatte .pulsante svg { width: 18px; height: 18px; }
+.piccolo { font-size: 0.9rem; margin: 18px 0 10px; }
+
+/* Lettura */
+.intestazione-giorno { text-align: center; padding: 8px 0 0; }
+.intestazione-giorno .frase { margin-bottom: 0; }
+.lettura { margin-top: 40px; }
+.lettura h2 { margin-top: 0; font-size: 1.25rem; color: var(--oro-caldo); font-weight: 600; }
+.testo-sacro, .testo-spiegazione { font-size: 1.2rem; line-height: 1.8; max-width: 36em; }
+.testo-sacro p, .testo-spiegazione p { margin-bottom: 1.1em; }
+.testo-sacro { padding-left: 18px; border-left: 3px solid var(--bordo); }
+.fonte { font-size: 0.85rem; color: var(--testo-tenue); margin-top: 12px; }
+.anteprima { color: var(--testo-tenue); max-width: 34ch; margin: 0 auto 8px; font-size: 1.05rem; }
+.condividi { margin-top: 40px; padding: 24px 0 0; border-top: 1px solid var(--bordo); }
+
 .nota-ai { font-size: 0.85rem; color: var(--testo-tenue); text-align: center; max-width: 40ch; margin: 8px auto 0; }
 
 /* Navigazione tra giorni */
@@ -184,5 +210,65 @@ p { margin: 0 0 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .voce, .pulsante, .navigazione a { transition: border-color .2s, background-color .2s, color .2s; }
 }
-.video-corto { aspect-ratio: auto; padding: 28px 20px; }
-.video-corto img.logo { height: 90px; }
+
+/* ---------- Grafica ---------- */
+main { background: url("img/grafica/stelle.svg") top center / 1200px auto no-repeat; }
+main.con-eroe { background: none; padding-top: 0; }
+
+/* Apertura della home */
+.eroe {
+  position: relative; overflow: hidden; text-align: center;
+  background: url("img/grafica/cielo.svg") center / cover no-repeat, var(--notte-scura);
+  padding: 44px 0 90px; margin-bottom: 8px;
+}
+.eroe-contenuto { position: relative; z-index: 1; }
+.eroe .logo-grande { height: 190px; width: auto; margin: 0 auto 14px; filter: drop-shadow(0 0 34px rgba(232, 199, 102, 0.55)); }
+.eroe-nome { font-size: clamp(1.8rem, 7.5vw, 2.8rem); font-weight: 800; letter-spacing: 0.01em; margin: 0 0 8px;
+  background: linear-gradient(180deg, #FFF6D8, var(--oro-caldo) 55%, var(--oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eroe .sottotitolo { color: var(--bianco); opacity: .9; max-width: 32ch; margin: 0 auto; }
+.eroe-colline { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 90px; }
+main.con-eroe .scheda-oggi { margin-top: -40px; position: relative; z-index: 2; }
+
+/* Come funziona */
+.passi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 28px 0 8px; text-align: center; }
+.passo { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px;
+  border-radius: 14px; background: rgba(212, 175, 55, 0.06); border: 1px solid rgba(212, 175, 55, 0.16); }
+.passo svg { width: 34px; height: 34px; color: var(--oro-caldo); margin-bottom: 4px; }
+.passo strong { font-size: 1rem; }
+.passo span { font-size: 0.8rem; color: var(--testo-tenue); line-height: 1.35; }
+
+.divisore { display: block; width: 220px; height: auto; margin: 36px auto 8px; opacity: .9; }
+
+/* Santo nella home */
+.scheda-santo { display: flex; gap: 18px; align-items: center; }
+.santo-miniatura { width: 96px; height: 120px; object-fit: cover; border-radius: 12px; flex: none; border: 1px solid var(--bordo); }
+.scheda-santo h3 { margin-bottom: 4px; }
+.scheda-santo p { margin-bottom: 8px; }
+
+/* Piè di pagina */
+.piede { position: relative; padding-top: 0; border-top: 0; margin-top: 24px; }
+.piede-colline { display: block; width: 100%; height: 70px; transform: scaleY(-1); opacity: .7; margin-bottom: 18px; }
+
+/* Comparsa morbida */
+@media (prefers-reduced-motion: no-preference) {
+  .scheda, .lettura, .video, .passi { animation: compari .6s ease both; }
+  @keyframes compari { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .eroe .logo-grande { animation: respiro 5s ease-in-out infinite; }
+  @keyframes respiro { 50% { filter: drop-shadow(0 0 46px rgba(232, 199, 102, 0.75)); } }
+}
+
+/* Santi */
+.copertina-santo { height: 68px; }
+.santo-figura { margin: 24px auto 0; max-width: 420px; }
+.santo-figura img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--raggio);
+  border: 1px solid var(--bordo); box-shadow: 0 0 60px rgba(212, 175, 55, 0.12); }
+.santo-figura-piccola { max-width: 280px; margin: 8px auto 24px; }
+.preghiera {
+  margin-top: 40px; padding: 28px 22px; text-align: center; border-radius: var(--raggio);
+  background: radial-gradient(ellipse at 50% 0%, rgba(232, 199, 102, 0.18), transparent 70%), var(--notte-chiara);
+  border: 1px solid var(--bordo);
+}
+.preghiera svg { width: 34px; height: 34px; color: var(--oro-caldo); }
+.preghiera h2 { margin: 8px 0 14px; font-size: 1.25rem; }
+.preghiera-testo { font-size: 1.15rem; line-height: 1.8; font-style: italic; max-width: 32em; margin: 0 auto; }
+.preghiera-testo p { margin: 0; }

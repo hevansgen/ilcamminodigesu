@@ -2,10 +2,12 @@
   "sito": {
     "nome": "Il Cammino di Gesù",
     "dominio": "https://ilcamminodigesu.com",
-    "descrizione": "Ogni giorno il Vangelo del giorno, spiegato in modo semplice. Per pregare insieme e condividerlo con le persone care.",
+    "descrizione": "Il Vangelo di ogni giorno, da leggere con calma e da guardare in un breve video. Per pregare insieme e condividerlo con le persone care.",
     "instagram": "https://www.instagram.com/ilcamminodigesu/",
     "facebook": "",
-    "hashtag": "#ilcamminodigesu"
+    "whatsapp": "",
+    "hashtag": "#ilcamminodigesu",
+    "fonte_testo": ""
   },
   "contenuti": [
     {
@@ -15,7 +17,11 @@
       "titolo": "42 nomi, una promessa",
       "riferimento": "Mt 1,1-17",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-18",
@@ -25,7 +31,11 @@
       "sottotitolo": "Giuseppe e il sogno",
       "riferimento": "Mt 1,18-24",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-19",
@@ -35,7 +45,11 @@
       "sottotitolo": "Zaccaria",
       "riferimento": "Lc 1,5-25",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-20",
@@ -45,7 +59,11 @@
       "sottotitolo": "L'Annunciazione",
       "riferimento": "Lc 1,26-38",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-21",
@@ -55,7 +73,11 @@
       "sottotitolo": "La Visitazione",
       "riferimento": "Lc 1,39-45",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-22",
@@ -65,7 +87,11 @@
       "sottotitolo": "Magnificat",
       "riferimento": "Lc 1,46-56",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-23",
@@ -74,7 +100,11 @@
       "titolo": "Giovanni è il suo nome",
       "riferimento": "Lc 1,57-66",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-24-mattina",
@@ -85,7 +115,11 @@
       "sottotitolo": "Benedictus",
       "riferimento": "Lc 1,67-79",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-24-sera",
@@ -96,7 +130,11 @@
       "titolo": "La notte santa",
       "riferimento": "Is 9,5",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "2026-12-25",
@@ -106,7 +144,11 @@
       "sottotitolo": "I pastori",
       "riferimento": "Lc 2,1-14",
       "frase": "",
-      "instagram": ""
+      "testo": [],
+      "spiegazione": [],
+      "instagram": "",
+      "facebook": "",
+      "whatsapp": ""
     },
     {
       "id": "san-malachia",
@@ -115,7 +157,13 @@
       "titolo": "San Malachia",
       "sottotitolo": "Profeta",
       "frase": "L'ultimo profeta prima del silenzio",
-      "instagram": ""
+      "storia": [
+        "Malachia è l'ultimo dei dodici profeti «minori» della Bibbia. Il suo nome significa «mio messaggero». Visse circa quattrocentocinquant'anni prima di Gesù, quando il popolo d'Israele era tornato dall'esilio e il Tempio di Gerusalemme era stato ricostruito.",
+        "Eppure la fede si era fatta stanca. A Dio si offriva quello che avanzava, le promesse si rompevano facilmente e molti pensavano che pregare non servisse a nulla. Malachia parla con franchezza, ma con il cuore: Dio non ha dimenticato il suo popolo e continua ad amarlo.",
+        "Il suo libro si chiude con una promessa: Dio manderà un messaggero a preparargli la strada. Poi, per secoli, nessun profeta si alza più. Quel lungo silenzio si romperà con Giovanni Battista, nel quale i Vangeli riconoscono il messaggero annunciato."
+      ],
+      "preghiera": "Signore, quando la mia fede si fa stanca, mandami ancora i tuoi messaggeri.\nAiutami a darti il meglio di me, non quello che avanza.\nPrepara nel mio cuore la strada a Gesù che viene. Amen.",
+      "credito_immagini": ""
     },
     {
       "id": "sant-anastasio-i",
@@ -124,7 +172,13 @@
       "titolo": "Sant'Anastasio I",
       "sottotitolo": "Papa",
       "frase": "Fermo nella fede, dolce nel cuore",
-      "instagram": ""
+      "storia": [
+        "Anastasio era romano e fu papa per poco più di due anni, tra il 399 e il 401. Un tempo breve, ma vissuto con grande fedeltà.",
+        "In quegli anni circolavano idee che rischiavano di confondere i cristiani. Anastasio difese con fermezza la fede della Chiesa, senza però diventare duro: era conosciuto per la sua vita semplice e povera, e santi come Girolamo e Paolino di Nola lo stimavano molto.",
+        "Un'antica tradizione racconta che fu lui a chiedere che, durante la lettura del Vangelo nella Messa, i sacerdoti non restassero seduti ma si alzassero in piedi, in segno di rispetto. È un gesto che facciamo ancora oggi, ogni volta che ascoltiamo la Parola di Gesù."
+      ],
+      "preghiera": "Signore, insegnami ad ascoltare il Vangelo con rispetto e con amore, come Sant'Anastasio.\nRendimi fermo nella fede e dolce con tutti. Amen.",
+      "credito_immagini": ""
     },
     {
       "id": "san-domenico-di-silos",
@@ -133,7 +187,13 @@
       "titolo": "San Domenico di Silos",
       "sottotitolo": "Abate",
       "frase": "Il liberatore dei prigionieri",
-      "instagram": ""
+      "storia": [
+        "Domenico nacque intorno all'anno 1000 a Cañas, un villaggio nel nord della Spagna. Da ragazzo faceva il pastore e passava lunghe ore in silenzio, nei campi, a pregare.",
+        "Diventato monaco, difese con coraggio i beni del suo monastero anche davanti al re, e per questo dovette andarsene. Fu accolto in Castiglia e mandato a Silos, in un monastero povero e quasi abbandonato. Con pazienza e preghiera lo fece rinascere: tornarono i monaci, lo studio e la carità.",
+        "Era conosciuto per il suo amore verso i prigionieri: molti cristiani catturati nelle guerre del tempo attribuirono alla sua preghiera la loro liberazione. Morì il 20 dicembre 1073. Quasi un secolo dopo, una madre pregò sulla sua tomba e chiamò Domenico il figlio che le nacque: era il futuro San Domenico di Guzmán, fondatore dei Domenicani."
+      ],
+      "preghiera": "Signore, per intercessione di San Domenico di Silos, ricordati di chi è prigioniero:\nin carcere, nella malattia, nella solitudine o nella paura.\nSpezza le catene che ci tengono lontani da te. Amen.",
+      "credito_immagini": ""
     },
     {
       "id": "san-pietro-canisio",
@@ -142,7 +202,13 @@
       "titolo": "San Pietro Canisio",
       "sottotitolo": "Dottore della Chiesa",
       "frase": "Il maestro della fede in Germania",
-      "instagram": ""
+      "storia": [
+        "Pietro nacque nel 1521 a Nimega, nei Paesi Bassi. Da giovane conobbe Pietro Favre, uno dei primi compagni di Sant'Ignazio di Loyola, e nel 1543 entrò nella Compagnia di Gesù: fu il primo gesuita olandese.",
+        "Era il tempo della Riforma protestante e in Germania molti cristiani erano confusi e divisi. Per quasi cinquant'anni Pietro viaggiò tra Germania, Austria, Boemia e Svizzera: predicava, fondava scuole e collegi, ascoltava. Preferiva la mitezza e la pazienza alle polemiche.",
+        "Scrisse catechismi semplici, a domande e risposte, per spiegare la fede a tutti, anche ai bambini. Ebbero un successo enorme e furono usati per secoli. Morì a Friburgo, in Svizzera, il 21 dicembre 1597. Nel 1925 fu proclamato santo e dottore della Chiesa."
+      ],
+      "preghiera": "Signore, come San Pietro Canisio, aiutami a conoscere la fede e a spiegarla con parole semplici.\nDonami pazienza e mitezza con chi la pensa diversamente da me. Amen.",
+      "credito_immagini": ""
     }
   ]
 }

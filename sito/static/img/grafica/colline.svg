@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" preserveAspectRatio="none">
+<!-- SEGNAPOSTO: colline e sentiero. Sostituiscilo con un'immagine 2400x400 con fondo trasparente. -->
+<defs><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E8C766"/><stop offset="1" stop-color="#D4AF37" stop-opacity=".2"/></linearGradient></defs>
+<path d="M0 120 C150 70 300 90 450 110 S750 60 900 85 S1100 120 1200 95 V200 H0Z" fill="#13284A"/>
+<path d="M0 160 C200 120 380 140 560 150 S900 115 1200 140 V200 H0Z" fill="#0B1B33"/>
+<path d="M560 200 C590 175 650 168 640 150 S590 128 612 112" fill="none" stroke="url(#s)" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+</svg>

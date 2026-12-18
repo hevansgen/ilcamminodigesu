@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+<!-- SEGNAPOSTO: immagine di un santo. Sostituisci con static/santi/<id>-1.jpg e -2.jpg (800x1000). -->
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16305A"/><stop offset="1" stop-color="#07132A"/></linearGradient>
+<radialGradient id="a" cx=".5" cy=".34" r=".38"><stop offset="0" stop-color="#E8C766" stop-opacity=".55"/><stop offset="1" stop-color="#E8C766" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="1000" fill="url(#g)"/>
+<rect width="800" height="1000" fill="url(#a)"/>
+<circle cx="400" cy="330" r="150" fill="none" stroke="#E8C766" stroke-width="6" opacity=".8"/>
+<circle cx="400" cy="360" r="95" fill="#0B1B33"/>
+<path d="M180 1000 C190 700 290 560 400 560 S610 700 620 1000Z" fill="#0B1B33"/>
+<text x="400" y="900" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="34" fill="#C9C2B3" letter-spacing="4">IMMAGINE IN ARRIVO</text>
+</svg>
