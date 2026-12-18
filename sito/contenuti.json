@@ -1,0 +1,148 @@
+{
+  "sito": {
+    "nome": "Il Cammino di Gesù",
+    "dominio": "https://ilcamminodigesu.com",
+    "descrizione": "Ogni giorno il Vangelo del giorno, spiegato in modo semplice. Per pregare insieme e condividerlo con le persone care.",
+    "instagram": "https://www.instagram.com/ilcamminodigesu/",
+    "facebook": "",
+    "hashtag": "#ilcamminodigesu"
+  },
+  "contenuti": [
+    {
+      "id": "2026-12-17",
+      "data": "2026-12-17",
+      "tipo": "vangelo",
+      "titolo": "42 nomi, una promessa",
+      "riferimento": "Mt 1,1-17",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-18",
+      "data": "2026-12-18",
+      "tipo": "vangelo",
+      "titolo": "Non temere",
+      "sottotitolo": "Giuseppe e il sogno",
+      "riferimento": "Mt 1,18-24",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-19",
+      "data": "2026-12-19",
+      "tipo": "vangelo",
+      "titolo": "La preghiera esaudita",
+      "sottotitolo": "Zaccaria",
+      "riferimento": "Lc 1,5-25",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-20",
+      "data": "2026-12-20",
+      "tipo": "vangelo",
+      "titolo": "Eccomi",
+      "sottotitolo": "L'Annunciazione",
+      "riferimento": "Lc 1,26-38",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-21",
+      "data": "2026-12-21",
+      "tipo": "vangelo",
+      "titolo": "La gioia che si muove",
+      "sottotitolo": "La Visitazione",
+      "riferimento": "Lc 1,39-45",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-22",
+      "data": "2026-12-22",
+      "tipo": "vangelo",
+      "titolo": "L'anima mia magnifica il Signore",
+      "sottotitolo": "Magnificat",
+      "riferimento": "Lc 1,46-56",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-23",
+      "data": "2026-12-23",
+      "tipo": "vangelo",
+      "titolo": "Giovanni è il suo nome",
+      "riferimento": "Lc 1,57-66",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-24-mattina",
+      "data": "2026-12-24",
+      "momento": "mattina",
+      "tipo": "vangelo",
+      "titolo": "Il Sole che sorge",
+      "sottotitolo": "Benedictus",
+      "riferimento": "Lc 1,67-79",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-24-sera",
+      "data": "2026-12-24",
+      "momento": "sera",
+      "speciale": "Speciale Vigilia",
+      "tipo": "vangelo",
+      "titolo": "La notte santa",
+      "riferimento": "Is 9,5",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "2026-12-25",
+      "data": "2026-12-25",
+      "tipo": "vangelo",
+      "titolo": "Il Natale",
+      "sottotitolo": "I pastori",
+      "riferimento": "Lc 2,1-14",
+      "frase": "",
+      "instagram": ""
+    },
+    {
+      "id": "san-malachia",
+      "data": "2026-12-18",
+      "tipo": "santo",
+      "titolo": "San Malachia",
+      "sottotitolo": "Profeta",
+      "frase": "L'ultimo profeta prima del silenzio",
+      "instagram": ""
+    },
+    {
+      "id": "sant-anastasio-i",
+      "data": "2026-12-19",
+      "tipo": "santo",
+      "titolo": "Sant'Anastasio I",
+      "sottotitolo": "Papa",
+      "frase": "Fermo nella fede, dolce nel cuore",
+      "instagram": ""
+    },
+    {
+      "id": "san-domenico-di-silos",
+      "data": "2026-12-20",
+      "tipo": "santo",
+      "titolo": "San Domenico di Silos",
+      "sottotitolo": "Abate",
+      "frase": "Il liberatore dei prigionieri",
+      "instagram": ""
+    },
+    {
+      "id": "san-pietro-canisio",
+      "data": "2026-12-21",
+      "tipo": "santo",
+      "titolo": "San Pietro Canisio",
+      "sottotitolo": "Dottore della Chiesa",
+      "frase": "Il maestro della fede in Germania",
+      "instagram": ""
+    }
+  ]
+}

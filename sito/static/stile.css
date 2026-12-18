@@ -1,0 +1,188 @@
+/* Il Cammino di Gesù — stile del sito */
+:root {
+  --notte: #0B1B33;
+  --notte-scura: #07132A;
+  --notte-chiara: #13284A;
+  --oro: #D4AF37;
+  --oro-caldo: #E8C766;
+  --bianco: #FBF6EC;
+  --testo-tenue: #C9C2B3;
+  --bordo: rgba(212, 175, 55, 0.28);
+  --raggio: 18px;
+  --font: "Montserrat", "Poppins", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--notte);
+  background-image: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(212, 175, 55, 0.10), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--bianco);
+  font-family: var(--font);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--oro-caldo); }
+a:hover { color: var(--bianco); }
+:focus-visible { outline: 3px solid var(--oro-caldo); outline-offset: 3px; border-radius: 6px; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+.contenitore { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+.salta { position: absolute; left: -9999px; }
+.salta:focus { left: 12px; top: 12px; background: var(--oro); color: var(--notte); padding: 8px 14px; z-index: 10; }
+
+/* Intestazione */
+.testata {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(7, 19, 42, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bordo);
+}
+.testata .contenitore { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+.marchio { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--bianco); }
+.marchio img { height: 48px; width: auto; }
+.marchio span { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.01em; }
+
+.menu { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px 4px; }
+.menu::-webkit-scrollbar { display: none; }
+.menu a {
+  flex: none; text-decoration: none; color: var(--testo-tenue);
+  font-size: 0.95rem; font-weight: 600;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid transparent;
+}
+.menu a:hover { color: var(--bianco); border-color: var(--bordo); }
+.menu a[aria-current="page"] { color: var(--notte); background: var(--oro); }
+
+@media (min-width: 720px) {
+  .testata .contenitore { flex-direction: row; align-items: center; justify-content: space-between; }
+  .menu { margin: 0; padding: 0; }
+}
+
+main { flex: 1; padding: 28px 0 48px; }
+
+/* Tipografia */
+h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: 700; }
+h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
+h2 { font-size: 1.45rem; margin-top: 40px; }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 16px; }
+.etichetta {
+  display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--oro);
+  margin-bottom: 10px;
+}
+.tenue { color: var(--testo-tenue); }
+.riferimento { color: var(--oro-caldo); font-weight: 600; }
+
+/* Apertura home */
+.apertura { text-align: center; padding: 8px 0 8px; }
+.apertura .logo-grande {
+  height: 170px; width: auto; margin: 0 auto 18px;
+  filter: drop-shadow(0 0 28px rgba(232, 199, 102, 0.35));
+}
+.apertura .sottotitolo { color: var(--testo-tenue); max-width: 34ch; margin: 0 auto 8px; }
+
+/* Schede */
+.scheda {
+  background: linear-gradient(180deg, var(--notte-chiara), var(--notte-scura));
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: 24px 22px;
+  margin-top: 24px;
+}
+.scheda-oggi { text-align: center; padding: 30px 22px; box-shadow: 0 0 60px rgba(212, 175, 55, 0.10); }
+.scheda-oggi h1, .scheda-oggi h2 { font-size: clamp(1.8rem, 7vw, 2.4rem); margin-top: 0; }
+.frase {
+  font-size: 1.25rem; font-weight: 500; font-style: italic;
+  color: var(--bianco); margin: 18px auto; max-width: 30ch;
+}
+.frase::before, .frase::after { color: var(--oro); }
+.frase::before { content: "«"; }
+.frase::after { content: "»"; }
+
+/* Pulsanti */
+.pulsanti { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+.pulsante {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 12px 22px; border-radius: 999px;
+  font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer;
+  border: 2px solid var(--oro); font-family: inherit;
+}
+.pulsante-oro { background: var(--oro); color: var(--notte); }
+.pulsante-oro:hover { background: var(--oro-caldo); border-color: var(--oro-caldo); color: var(--notte); }
+.pulsante-vuoto { background: transparent; color: var(--oro-caldo); }
+.pulsante-vuoto:hover { background: rgba(212, 175, 55, 0.12); color: var(--bianco); }
+.pulsante svg { width: 22px; height: 22px; flex: none; }
+.pulsanti-larghi .pulsante { flex: 1 1 240px; }
+
+/* Elenchi */
+.elenco { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.voce {
+  display: flex; gap: 16px; align-items: center;
+  text-decoration: none; color: var(--bianco);
+  background: var(--notte-chiara);
+  border: 1px solid var(--bordo); border-radius: 14px;
+  padding: 16px 18px;
+}
+.voce:hover { border-color: var(--oro); color: var(--bianco); }
+.voce .giorno {
+  flex: none; width: 58px; text-align: center; line-height: 1.1;
+  border-right: 1px solid var(--bordo); padding-right: 14px;
+}
+.voce .giorno b { display: block; font-size: 1.6rem; color: var(--oro-caldo); }
+.voce .giorno small { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--testo-tenue); }
+.voce .testo { min-width: 0; }
+.voce .testo strong { display: block; font-size: 1.08rem; }
+.voce .testo span { font-size: 0.92rem; color: var(--testo-tenue); }
+.voce .copertina { flex: none; width: 54px; height: 96px; object-fit: cover; border-radius: 8px; }
+.voce-futura { opacity: 0.7; }
+
+.mese { margin-top: 32px; font-size: 1.05rem; color: var(--oro); text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* Video */
+.video {
+  margin: 24px auto 8px; max-width: 400px;
+  border-radius: var(--raggio); overflow: hidden;
+  border: 1px solid var(--bordo); background: var(--notte-scura);
+}
+.video-segnaposto { aspect-ratio: 9 / 16; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; position: relative; }
+.video-segnaposto img.fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+.video-segnaposto:has(.fondo) { justify-content: flex-end; }
+.video-segnaposto img.logo { height: 140px; width: auto; opacity: 0.9; position: relative; }
+.video-segnaposto > *:not(.fondo) { position: relative; }
+.video iframe { display: block; width: 100%; height: 720px; border: 0; background: #fff; }
+.nota-ai { font-size: 0.85rem; color: var(--testo-tenue); text-align: center; max-width: 40ch; margin: 8px auto 0; }
+
+/* Navigazione tra giorni */
+.navigazione { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.navigazione a { flex: 1; text-decoration: none; padding: 14px 16px; border: 1px solid var(--bordo); border-radius: 14px; color: var(--bianco); font-size: 0.95rem; }
+.navigazione a:hover { border-color: var(--oro); }
+.navigazione small { display: block; color: var(--oro); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.navigazione .successivo { text-align: right; }
+
+/* Invito */
+.invito { text-align: center; }
+.invito p { max-width: 36ch; margin-left: auto; margin-right: auto; }
+
+/* Piè di pagina */
+.piede { border-top: 1px solid var(--bordo); padding: 28px 0 36px; text-align: center; font-size: 0.92rem; color: var(--testo-tenue); }
+.piede img { height: 56px; width: auto; margin: 0 auto 10px; }
+.piede p { margin: 4px 0; }
+.piede a { text-decoration: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .voce, .pulsante, .navigazione a { transition: border-color .2s, background-color .2s, color .2s; }
+}
+.video-corto { aspect-ratio: auto; padding: 28px 20px; }
+.video-corto img.logo { height: 90px; }
