@@ -90,19 +90,14 @@ Con le immagini AI scrivi sempre in `credito_immagini`: «Immagini realizzate co
 
 In `static/copertine/`, con il nome uguale all'`id` del Vangelo (es. `2026-12-26.jpg`, circa 540×960 px).
 
-## Grafica segnaposto (da sostituire quando vuoi)
+## Grafica e caratteri
 
-Si trova in `static/img/grafica/`. Per sostituire un file, usa **lo stesso nome**.
-Se il tuo file è un PNG o un JPG invece di un SVG, cambia l'estensione anche dove è usato:
-in `static/stile.css` (cielo, stelle) e in `genera.py` (colline, divisore, segnaposto dei santi).
+- **Apertura della home:** `static/img/apertura.jpg` (computer, 16:9) e `static/img/apertura-mobile.jpg` (telefono, 4:5).
+- **Anteprima dei link condivisi:** `static/img/og.jpg` (1200×630, con il logo già sopra).
+- **Ornamenti:** `static/img/grafica/divisore.svg` (filetto con croce) e `santo-segnaposto.svg` (riquadro sobrio per i santi senza immagine).
+- **Caratteri:** Cormorant Garamond (titoli, preghiere) e Inter (testo, menu), ospitati in `static/font/`.
 
-| File | Dove si vede | Misura consigliata |
-|---|---|---|
-| `cielo.svg` | sfondo dell'apertura della home | 1600×930 |
-| `colline.svg` | colline con il sentiero, sotto l'apertura e nel piè di pagina | 2400×400, fondo trasparente |
-| `stelle.svg` | stelle leggere in cima alle pagine | 1200×360, fondo trasparente |
-| `divisore.svg` | ornamento tra le sezioni della home | 320×32, fondo trasparente |
-| `santo-segnaposto.svg` | immagine dei santi che non hanno ancora una foto | 800×1000 |
+Per sostituire un'immagine, usa lo stesso nome file.
 
 ## Generare il sito sul computer
 

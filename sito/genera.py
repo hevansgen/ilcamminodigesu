@@ -42,16 +42,8 @@ ICONA_CONDIVIDI = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stro
                    'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/>'
                    '<path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>')
 
-ICONA_LIBRO = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" '
-               'stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/>'
-               '<path d="M12 6v13"/></svg>')
-ICONA_PLAY = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">'
-              '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>')
-ICONA_CUORE = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" '
-               'stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')
-ICONA_CANDELA = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" '
-                 'stroke-linejoin="round"><path d="M12 3c1.6 2 1.6 3.5 0 4.5-1.6-1-1.6-2.5 0-4.5z" fill="currentColor"/>'
-                 '<rect x="9" y="10" width="6" height="10" rx="1"/><path d="M6 21h12"/></svg>')
+ICONA_CANDELA = ('<svg viewBox="0 0 18 24" aria-hidden="true" fill="currentColor">'
+                 '<rect x="8.25" y="0" width="1.5" height="24"/><rect x="2" y="6" width="14" height="1.5"/></svg>')
 
 e = html.escape
 
@@ -168,6 +160,8 @@ def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, scr
 <link rel="canonical" href="{e(url)}">
 <link rel="icon" type="image/png" sizes="32x32" href="{radice}static/img/favicon-32.png">
 <link rel="apple-touch-icon" href="{radice}static/img/apple-touch-icon.png">
+<link rel="preload" href="{radice}static/font/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{radice}static/font/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{radice}static/stile.css">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
@@ -193,10 +187,9 @@ def pagina(sito, percorso, titolo, contenuto, descrizione=None, attivo=None, scr
   </div>
 </main>
 <footer class="piede">
-  <img class="piede-colline" src="{radice}static/img/grafica/colline.svg" alt="" aria-hidden="true">
   <div class="contenitore">
     <img src="{radice}static/img/logo-header.png" alt="" width="28" height="56">
-    <p><strong>{e(sito['nome'])}</strong> · {e(sito['hashtag'])}</p>
+    <p class="piede-nome">{e(sito['nome'])}</p>
     <p>{piede_social}</p>
     <p>I video sono realizzati con l'aiuto dell'intelligenza artificiale.</p>
   </div>
@@ -251,6 +244,11 @@ def voce(c, radice, cartella, futura=False):
   <span class="testo"><strong>{e(nome)}</strong><span>{e(sotto)}</span></span>
   {img_html}
 </a></li>"""
+
+
+def altre_vie(c, sito):
+    voci = [("Instagram", link_instagram(c, sito)), ("Facebook", link_facebook(sito, c)), ("WhatsApp", link_whatsapp(sito, c))]
+    return " · ".join(f'<a href="{e(u)}" rel="noopener">{n}</a>' for n, u in voci if u)
 
 
 def blocco_video(c, sito, radice):
@@ -310,7 +308,7 @@ def home(sito, vangeli, santi, oggi):
     etichetta = "Vangelo di oggi" if e_oggi else "Ultimo Vangelo"
     extra = f" · {e(momento(c))}" if momento(c) else ""
     frase = f'<p class="frase">{e(c["frase"])}</p>' if c.get("frase") else ""
-    sotto = f'<p class="tenue">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
+    sotto = f'<p class="sottotitolo-giorno">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
     vangelo = c["riferimento"].split(" ")[0] in ("Mt", "Mc", "Lc", "Gv")
     etichetta_lettura = ("Leggi il Vangelo" if vangelo else "Leggi la Parola") + (" di oggi" if e_oggi else "")
     primi = paragrafi(c.get("testo"))
@@ -334,7 +332,7 @@ def home(sito, vangeli, santi, oggi):
         blocco_santo = f"""<section class="scheda scheda-santo">
   <img class="santo-miniatura" src="{img}" alt="" width="120" height="150" loading="lazy">
   <div>
-    <span class="etichetta">Santo del giorno · {e(data_breve(data_di(s)))}</span>
+    <span class="etichetta">Santo del giorno</span>
     <h3>{e(s['titolo'])}</h3>
     <p class="tenue">{e(s.get('frase', ''))}</p>
     <a href="santi/{e(s['id'])}/">Leggi la sua storia →</a>
@@ -345,12 +343,12 @@ def home(sito, vangeli, santi, oggi):
   <div class="contenitore eroe-contenuto">
     <img class="logo-grande" src="static/img/logo.png" alt="Logo di {e(sito['nome'])}: un sentiero dorato che sale verso la croce" width="85" height="170">
     <p class="eroe-nome">{e(sito['nome'])}</p>
+    <span class="filetto" aria-hidden="true"></span>
     <p class="sottotitolo">{e(sito['descrizione'])}</p>
   </div>
-  <img class="eroe-colline" src="static/img/grafica/colline.svg" alt="" aria-hidden="true">
 </section>"""
 
-    corpo = f"""<section class="scheda scheda-oggi" aria-labelledby="titolo-oggi">
+    corpo = f"""<section class="scheda-oggi" aria-labelledby="titolo-oggi">
   <span class="etichetta">{etichetta} · {e(data_breve(d))}{extra}</span>
   <h1 id="titolo-oggi">{e(c['titolo'])}</h1>
   {sotto}
@@ -360,14 +358,7 @@ def home(sito, vangeli, santi, oggi):
   <div class="pulsanti">
     <a class="pulsante pulsante-oro" href="vangeli/{e(c['id'])}/">{etichetta_lettura}</a>
   </div>
-  <p class="tenue piccolo">oppure guarda il video su</p>
-  {piattaforme(c, sito, "piattaforme piattaforme-compatte")}
-</section>
-
-<section class="passi" aria-label="Come funziona">
-  <div class="passo">{ICONA_LIBRO}<strong>Leggi</strong><span>il Vangelo del giorno, con calma</span></div>
-  <div class="passo">{ICONA_PLAY}<strong>Guarda</strong><span>il video dove preferisci</span></div>
-  <div class="passo">{ICONA_CUORE}<strong>Condividi</strong><span>con le persone care</span></div>
+  <p class="altre-vie">Guarda il video su {altre_vie(c, sito)}</p>
 </section>
 
 {DIVISORE}
@@ -412,7 +403,7 @@ def scheda_vangelo(sito, c, prec, succ):
     d = data_di(c)
     extra = f" · {e(momento(c))}" if momento(c) else ""
     frase = f'<p class="frase">{e(c["frase"])}</p>' if c.get("frase") else ""
-    sotto = f'<p class="tenue">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
+    sotto = f'<p class="sottotitolo-giorno">{e(c["sottotitolo"])}</p>' if c.get("sottotitolo") else ""
     nav = '<nav class="navigazione" aria-label="Altri giorni">'
     nav += (f'<a href="{radice}vangeli/{e(prec["id"])}/"><small>← Giorno prima</small>{e(prec["titolo"])}</a>'
             if prec else "<span></span>")
@@ -423,7 +414,9 @@ def scheda_vangelo(sito, c, prec, succ):
     testo = testo_html(c.get("testo"))
     if testo:
         fonte = f'<p class="fonte">{e(sito["fonte_testo"])}</p>' if sito.get("fonte_testo") else ""
-        corpo_testo = f'<div class="testo-sacro">{testo}</div>{fonte}'
+        primo = paragrafi(c.get("testo"))[0]
+        capolettera = " con-capolettera" if len(primo) > 120 else ""
+        corpo_testo = f'<div class="testo-sacro{capolettera}">{testo}</div>{fonte}'
     else:
         corpo_testo = (f'<p class="tenue">Il testo completo sarà presto qui. Intanto puoi leggerlo su Vatican News.</p>'
                        f'<p><a class="pulsante pulsante-vuoto" href="{e(link_vaticannews(d))}" rel="noopener">'
@@ -468,7 +461,7 @@ LIBRI = {"Mt": "Dal Vangelo secondo Matteo", "Mc": "Dal Vangelo secondo Marco",
 
 def intestazione_lettura(riferimento):
     sigla = riferimento.split(" ")[0]
-    return f"{LIBRI[sigla]} ({riferimento})" if sigla in LIBRI else riferimento
+    return LIBRI.get(sigla, riferimento)
 
 
 def pagina_santi(sito, santi, oggi):
@@ -517,7 +510,7 @@ def scheda_santo(sito, s, prec, succ):
     corpo = f"""<header class="intestazione-giorno">
   <span class="etichetta">Santo del giorno · {e(data_lunga(d))}</span>
   <h1>{e(s['titolo'])}</h1>
-  <p class="tenue">{e(s.get('sottotitolo', ''))}</p>
+  <p class="sottotitolo-giorno">{e(s.get('sottotitolo', ''))}</p>
   <p class="frase">{e(s.get('frase', ''))}</p>
 </header>
 
